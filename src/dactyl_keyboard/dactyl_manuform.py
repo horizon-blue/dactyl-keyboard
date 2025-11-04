@@ -339,7 +339,7 @@ def make_dactyl():
             plate = mirror(plate, 'YZ')
 
         return plate
-    
+
     # def larger_plate_horizontal()
 
 
@@ -565,7 +565,7 @@ def make_dactyl():
     def key_place(shape, column, row):
         debugprint('key_place()')
         return apply_key_geometry(shape, translate, x_rot, y_rot, column, row)
-    
+
 
     def add_translate(shape, xyz):
         debugprint('add_translate()')
@@ -590,7 +590,7 @@ def make_dactyl():
             for row in range(nrows):
                 if valid_key(column, row):
                     holes.append(key_place(single_plate(side=side), column, row))
-        
+
         # inner column
         for row in range(3):
             holes.append(key_place(single_plate(side=side), 0, row))
@@ -661,7 +661,7 @@ def make_dactyl():
         else:
             w_divide = 2.0
         return translate(web_post(), ((mount_width / w_divide) - post_adj, -(mount_height / 2) + post_adj, 0))
-        
+
 
     def get_torow(column):
         torow = lastrow
@@ -709,7 +709,7 @@ def make_dactyl():
                 places.append(key_place(web_post_bl(), column + 1, row))
                 places.append(key_place(web_post_tl(), column + 1, row + 1))
                 hulls.append(triangle_hulls(places))
-        
+
         # Connectors between outer column and right wall when 1.5u keys are used
         if pinky_1_5U:
             column = lastcol
@@ -722,7 +722,7 @@ def make_dactyl():
                 places.append(key_place(web_post_br(), column, row))
                 places.append(key_place(web_post_br(True), column, row))
                 hulls.append(triangle_hulls(places))
-            
+
             # column connection
             for row in range(first_1_5U_row, last_1_5U_row):
                 places = []
@@ -731,7 +731,7 @@ def make_dactyl():
                 places.append(key_place(web_post_tr(), column, row + 1))
                 places.append(key_place(web_post_tr(True), column, row + 1))
                 hulls.append(triangle_hulls(places))
-            
+
             if last_1_5U_row != nrows:
                 places = []
                 row = last_1_5U_row
@@ -739,7 +739,7 @@ def make_dactyl():
                 places.append(key_place(web_post_br(True), column, row))
                 places.append(key_place(web_post_tr(), column, row + 1))
                 hulls.append(triangle_hulls(places))
-        
+
         # # inner connectors
         # for column in range(0, 1):
         #     for row in range(0, 3):  # need to consider last_row?
@@ -989,14 +989,14 @@ def make_dactyl():
             )
         ])
 
-        
+
 
         for i in range(torow):
             y = i + 1
-            # decide whether to use wide connection to previous row 
+            # decide whether to use wide connection to previous row
             prev_wide = wide
             wide = pinky_1_5U and y > first_1_5U_row and y <= last_1_5U_row
-            
+
             shape = union([shape, key_wall_brace(
                 tocol, y - 1, 1, 0, web_post_br(prev_wide), tocol, y, 1, 0, web_post_tr(wide)
             )])
@@ -1774,7 +1774,7 @@ def make_dactyl():
                       (offset_x + pcb_size, offset_y + pcb_size, offset)),
         )
         return union(shape)
-    
+
     def pcb_screw_insert(side="right"):
         print('pcb_screw_insert()')
         pcb_screw_insert_radius = pcb_screw_insert_diameter / 2

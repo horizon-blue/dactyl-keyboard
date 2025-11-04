@@ -42,4 +42,5 @@ config/
 *.erc
 *.net
 *-cache.lib
-*-rescue.lib
+*-rescue.lib# pixi environments
+.pixi
