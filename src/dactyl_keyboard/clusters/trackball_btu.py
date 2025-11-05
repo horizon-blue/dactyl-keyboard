@@ -51,14 +51,14 @@ class TrackballBTU(TrackballWild):
             support_z = z_pos + post_offset[2]
             new_offsets = post_offset.copy()
             new_offsets[2] = -z_pos
-            support = cylinder(1.5, support_z, 10)
-            support = translate(support, all_pos)
-            support = translate(support, new_offsets)
-            base = cylinder(4, 1, 10)
+            support = self.engine.cylinder(1.5, support_z, 10)
+            support = self.engine.translate(support, all_pos)
+            support = self.engine.translate(support, new_offsets)
+            base = self.engine.cylinder(4, 1, 10)
             new_offsets[2] = 0.5 - all_pos[2]
-            base = translate(base, all_pos)
-            base = translate(base, new_offsets)
+            base = self.engine.translate(base, all_pos)
+            base = self.engine.translate(base, new_offsets)
             posts.append(base)
-            support = union([support, base])
+            support = self.engine.union([support, base])
             posts.append(support)
-        return union(posts)
+        return self.engine.union(posts)

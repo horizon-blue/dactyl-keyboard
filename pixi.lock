@@ -470,13 +470,13 @@ packages:
 - pypi: ./
   name: dactyl-keyboard
   version: 0.1.0
-  sha256: b73f090975c6417ac27dc573d3ec2626dc4130b6a46f912045514e02e5848e4f
+  sha256: f75385a985fe11d076f22e8b2bf5da9804fbd9ba2fa5d355d185f62b594431cc
   requires_dist:
   - numpy
   - dataclasses-json>=0.6.7,<0.7
   - scipy>=1.16.3,<2
   - solidpython>=1.1.3,<2
-  requires_python: '>=3.7'
+  requires_python: '>=3.11'
   editable: true
 - pypi: https://files.pythonhosted.org/packages/c3/be/d0d44e092656fe7a06b55e6103cbce807cdbdee17884a5367c68c9860853/dataclasses_json-0.6.7-py3-none-any.whl
   name: dataclasses-json

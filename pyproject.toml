@@ -1,7 +1,7 @@
 [project]
 authors = [{ name = "Xiaoyan Wang", email = "xxiaoyanwang@gmail.com" }]
 name = "dactyl-keyboard"
-requires-python = ">= 3.7"
+requires-python = ">= 3.11"
 version = "0.1.0"
 dependencies = [
     "numpy",

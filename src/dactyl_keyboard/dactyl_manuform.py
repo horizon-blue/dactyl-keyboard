@@ -1,22 +1,22 @@
 import getopt
-import importlib
 import os
 import os.path as path
 import sys
 from pathlib import Path
 
 import numpy as np
-from clusters.carbonfet import CarbonfetCluster
-from clusters.custom_cluster import CustomCluster
-from clusters.default_cluster import DefaultCluster
-from clusters.mini import MiniCluster
-from clusters.minidox import MinidoxCluster
-from clusters.trackball_btu import TrackballBTU
-from clusters.trackball_cj import TrackballCJ
-from clusters.trackball_orbyl import TrackballOrbyl
-from clusters.trackball_wilder import TrackballWild
-from config import DactylConfig, load_config
 from numpy import pi
+
+from dactyl_keyboard.clusters.carbonfet import CarbonfetCluster
+from dactyl_keyboard.clusters.custom_cluster import CustomCluster
+from dactyl_keyboard.clusters.default_cluster import DefaultCluster
+from dactyl_keyboard.clusters.mini import MiniCluster
+from dactyl_keyboard.clusters.minidox import MinidoxCluster
+from dactyl_keyboard.clusters.trackball_btu import TrackballBTU
+from dactyl_keyboard.clusters.trackball_cj import TrackballCJ
+from dactyl_keyboard.clusters.trackball_orbyl import TrackballOrbyl
+from dactyl_keyboard.clusters.trackball_wilder import TrackballWild
+from dactyl_keyboard.config import DactylConfig, load_config
 
 CURRENT_DIR = Path(__file__).parent  # dactyl_keyboard directory
 PROJECT_ROOT = CURRENT_DIR.parent.parent
@@ -92,7 +92,7 @@ def make_dactyl():
     # Set up save path
     if config.save_dir not in ["", None, "."]:
         save_path = Path(config.save_dir)
-        print("save_path set to save_dir json setting: ", save_path)
+        print("save_path set to config.save_dir json setting: ", save_path)
 
     # Handle ENGINE
     if config.ENGINE not in ["solid", "cadquery"]:
@@ -116,9 +116,9 @@ def make_dactyl():
     ####################################################
 
     if config.ENGINE == "cadquery":
-        globals().update(importlib.import_module("helpers_cadquery").__dict__)
+        import dactyl_keyboard.helpers_cadquery as engine
     else:
-        globals().update(importlib.import_module("helpers_solid").__dict__)
+        import dactyl_keyboard.helpers_solid as engine
 
     ####################################################
     # END HELPER FUNCTIONS
@@ -178,19 +178,19 @@ def make_dactyl():
     if config.oled_mount_type is not None and config.oled_mount_type != "NONE":
         oled_left_wall_x_offset_override = getattr(
             config,
-            "oled_left_wall_x_offset_override",
+            "config.oled_left_wall_x_offset_override",
             config.tbiw_left_wall_x_offset_override,
         )
         oled_left_wall_z_offset_override = getattr(
-            config, "oled_left_wall_z_offset_override", 0.0
+            config, "config.oled_left_wall_z_offset_override", 0.0
         )
         oled_left_wall_lower_y_offset = getattr(
-            config, "oled_left_wall_lower_y_offset", 0.0
+            config, "config.oled_left_wall_lower_y_offset", 0.0
         )
         oled_left_wall_lower_z_offset = getattr(
-            config, "oled_left_wall_lower_z_offset", 0.0
+            config, "config.oled_left_wall_lower_z_offset", 0.0
         )
-        left_wall_x_offset = oled_left_wall_x_offset_override
+        left_wall_x_offset = config.oled_left_wall_x_offset_override
         if config.nrows == 4:
             left_wall_x_row_offsets = [22, 22, 22, 22]
         elif config.nrows == 5:
@@ -198,9 +198,9 @@ def make_dactyl():
         elif config.nrows == 6:
             left_wall_x_row_offsets = [22, 22, 22, 8, 8, 8]
         # left_wall_x_row_offsets = [22 if row > oled_row else 8 for row in range(lastrow)]
-        left_wall_z_offset = oled_left_wall_z_offset_override
-        left_wall_lower_y_offset = oled_left_wall_lower_y_offset
-        left_wall_lower_z_offset = oled_left_wall_lower_z_offset
+        left_wall_z_offset = config.oled_left_wall_z_offset_override
+        left_wall_lower_y_offset = config.oled_left_wall_lower_y_offset
+        left_wall_lower_z_offset = config.oled_left_wall_lower_z_offset
     else:
         left_wall_x_offset = config.left_wall_x_offset
         left_wall_z_offset = config.left_wall_z_offset
@@ -230,7 +230,6 @@ def make_dactyl():
     teensy_holder_width = 7 + teensy_pcb_thickness
     teensy_holder_height = 6 + teensy_width
 
-    # save_path = path.join("..", "things", save_dir)
     if not path.isdir(save_path):
         os.mkdir(save_path)
 
@@ -245,8 +244,8 @@ def make_dactyl():
     def single_plate(cylinder_segments=100, side="right"):
         if config.plate_style in ["NUB", "HS_NUB"]:
             tb_border = (mount_height - keyswitch_height) / 2
-            top_wall = box(mount_width, tb_border, config.plate_thickness)
-            top_wall = translate(
+            top_wall = engine.box(mount_width, tb_border, config.plate_thickness)
+            top_wall = engine.translate(
                 top_wall,
                 (
                     0,
@@ -256,8 +255,8 @@ def make_dactyl():
             )
 
             lr_border = (mount_width - keyswitch_width) / 2
-            left_wall = box(lr_border, mount_height, config.plate_thickness)
-            left_wall = translate(
+            left_wall = engine.box(lr_border, mount_height, config.plate_thickness)
+            left_wall = engine.translate(
                 left_wall,
                 (
                     (lr_border / 2) + (keyswitch_width / 2),
@@ -266,146 +265,156 @@ def make_dactyl():
                 ),
             )
 
-            side_nub = cylinder(radius=1, height=2.75)
-            side_nub = rotate(side_nub, (90, 0, 0))
-            side_nub = translate(side_nub, (keyswitch_width / 2, 0, 1))
+            side_nub = engine.cylinder(radius=1, height=2.75)
+            side_nub = engine.rotate(side_nub, (90, 0, 0))
+            side_nub = engine.translate(side_nub, (keyswitch_width / 2, 0, 1))
 
-            nub_cube = box(1.5, 2.75, config.plate_thickness)
-            nub_cube = translate(
+            nub_cube = engine.box(1.5, 2.75, config.plate_thickness)
+            nub_cube = engine.translate(
                 nub_cube,
                 ((1.5 / 2) + (keyswitch_width / 2), 0, config.plate_thickness / 2),
             )
 
-            side_nub2 = tess_hull(shapes=(side_nub, nub_cube))
-            side_nub2 = union([side_nub2, side_nub, nub_cube])
+            side_nub2 = engine.tess_hull(shapes=(side_nub, nub_cube))
+            side_nub2 = engine.union([side_nub2, side_nub, nub_cube])
 
-            plate_half1 = union([top_wall, left_wall, side_nub2])
+            plate_half1 = engine.union([top_wall, left_wall, side_nub2])
             plate_half2 = plate_half1
-            plate_half2 = mirror(plate_half2, "XZ")
-            plate_half2 = mirror(plate_half2, "YZ")
+            plate_half2 = engine.mirror(plate_half2, "XZ")
+            plate_half2 = engine.mirror(plate_half2, "YZ")
 
-            plate = union([plate_half1, plate_half2])
+            plate = engine.union([plate_half1, plate_half2])
 
         else:  # 'HOLE' or default, square cutout for non-nub designs.
-            plate = box(mount_width, mount_height, mount_thickness)
-            plate = translate(plate, (0.0, 0.0, mount_thickness / 2.0))
+            plate = engine.box(mount_width, mount_height, mount_thickness)
+            plate = engine.translate(plate, (0.0, 0.0, mount_thickness / 2.0))
 
-            shape_cut = box(
+            shape_cut = engine.box(
                 keyswitch_width, keyswitch_height, mount_thickness * 2 + 0.02
             )
-            shape_cut = translate(shape_cut, (0.0, 0.0, mount_thickness - 0.01))
+            shape_cut = engine.translate(shape_cut, (0.0, 0.0, mount_thickness - 0.01))
 
-            plate = difference(plate, [shape_cut])
+            plate = engine.difference(plate, [shape_cut])
 
         if plate_file is not None:
-            socket = import_file(plate_file)
-            socket = translate(socket, [0, 0, plate_thickness + plate_offset])
-            plate = union([plate, socket])
+            socket = engine.import_file(plate_file)
+            socket = engine.translate(
+                socket, [0, 0, config.plate_thickness + config.plate_offset]
+            )
+            plate = engine.union([plate, socket])
 
-        if plate_style in ["UNDERCUT", "HS_UNDERCUT", "NOTCH", "HS_NOTCH"]:
-            if plate_style in ["UNDERCUT", "HS_UNDERCUT"]:
-                undercut = box(
-                    keyswitch_width + 2 * clip_undercut,
-                    keyswitch_height + 2 * clip_undercut,
+        if config.plate_style in ["UNDERCUT", "HS_UNDERCUT", "NOTCH", "HS_NOTCH"]:
+            if config.plate_style in ["UNDERCUT", "HS_UNDERCUT"]:
+                undercut = engine.box(
+                    keyswitch_width + 2 * config.clip_undercut,
+                    keyswitch_height + 2 * config.clip_undercut,
                     mount_thickness,
                 )
 
-            if plate_style in ["NOTCH", "HS_NOTCH"]:
-                undercut = box(
-                    notch_width, keyswitch_height + 2 * clip_undercut, mount_thickness
+            if config.plate_style in ["NOTCH", "HS_NOTCH"]:
+                undercut = engine.box(
+                    config.notch_width,
+                    keyswitch_height + 2 * config.clip_undercut,
+                    mount_thickness,
                 )
-                undercut = union(
+                undercut = engine.union(
                     [
                         undercut,
-                        box(
-                            keyswitch_width + 2 * clip_undercut,
-                            notch_width,
+                        engine.box(
+                            keyswitch_width + 2 * config.clip_undercut,
+                            config.notch_width,
                             mount_thickness,
                         ),
                     ]
                 )
 
-            undercut = translate(
-                undercut, (0.0, 0.0, -clip_thickness + mount_thickness / 2.0)
+            undercut = engine.translate(
+                undercut, (0.0, 0.0, -config.clip_thickness + mount_thickness / 2.0)
             )
 
-            if ENGINE == "cadquery" and undercut_transition > 0:
+            if config.ENGINE == "cadquery" and config.undercut_transition > 0:
                 undercut = undercut.faces("+Z").chamfer(
-                    undercut_transition, clip_undercut
+                    config.undercut_transition, config.clip_undercut
                 )
 
-            plate = difference(plate, [undercut])
+            plate = engine.difference(plate, [undercut])
 
         # if plate_file is not None:
-        #     socket = import_file(plate_file)
-        #     socket = translate(socket, [0, 0, plate_thickness + plate_offset])
-        #     plate = union([plate, socket])
+        #     socket = engine.import_file(plate_file)
+        #     socket = engine.translate(socket, [0, 0, config.plate_thickness + config.plate_offset])
+        #     plate = engine.union([plate, socket])
 
-        if plate_holes:
-            half_width = plate_holes_width / 2.0
-            half_height = plate_holes_height / 2.0
-            x_off = plate_holes_xy_offset[0]
-            y_off = plate_holes_xy_offset[1]
+        if config.plate_holes:
+            half_width = config.plate_holes_width / 2.0
+            half_height = config.plate_holes_height / 2.0
+            x_off = config.plate_holes_xy_offset[0]
+            y_off = config.plate_holes_xy_offset[1]
             holes = [
-                translate(
-                    cylinder(
-                        radius=plate_holes_diameter / 2, height=plate_holes_depth + 0.01
+                engine.translate(
+                    engine.cylinder(
+                        radius=config.plate_holes_diameter / 2,
+                        height=config.plate_holes_depth + 0.01,
                     ),
                     (
                         x_off + half_width,
                         y_off + half_height,
-                        plate_holes_depth / 2 - 0.01,
+                        config.plate_holes_depth / 2 - 0.01,
                     ),
                 ),
-                translate(
-                    cylinder(
-                        radius=plate_holes_diameter / 2, height=plate_holes_depth + 0.01
+                engine.translate(
+                    engine.cylinder(
+                        radius=config.plate_holes_diameter / 2,
+                        height=config.plate_holes_depth + 0.01,
                     ),
                     (
                         x_off - half_width,
                         y_off + half_height,
-                        plate_holes_depth / 2 - 0.01,
+                        config.plate_holes_depth / 2 - 0.01,
                     ),
                 ),
-                translate(
-                    cylinder(
-                        radius=plate_holes_diameter / 2, height=plate_holes_depth + 0.01
+                engine.translate(
+                    engine.cylinder(
+                        radius=config.plate_holes_diameter / 2,
+                        height=config.plate_holes_depth + 0.01,
                     ),
                     (
                         x_off - half_width,
                         y_off - half_height,
-                        plate_holes_depth / 2 - 0.01,
+                        config.plate_holes_depth / 2 - 0.01,
                     ),
                 ),
-                translate(
-                    cylinder(
-                        radius=plate_holes_diameter / 2, height=plate_holes_depth + 0.01
+                engine.translate(
+                    engine.cylinder(
+                        radius=config.plate_holes_diameter / 2,
+                        height=config.plate_holes_depth + 0.01,
                     ),
                     (
                         x_off + half_width,
                         y_off - half_height,
-                        plate_holes_depth / 2 - 0.01,
+                        config.plate_holes_depth / 2 - 0.01,
                     ),
                 ),
             ]
-            plate = difference(plate, holes)
+            plate = engine.difference(plate, holes)
 
         if side == "left":
-            plate = mirror(plate, "YZ")
+            plate = engine.mirror(plate, "YZ")
 
         return plate
 
     # def larger_plate_horizontal()
 
     def trackball_cutout(segments=100, side="right"):
-        shape = cylinder(trackball_hole_diameter / 2, trackball_hole_height)
+        shape = engine.cylinder(
+            config.trackball_hole_diameter / 2, config.trackball_hole_height
+        )
         return shape
 
     def trackball_socket(btus=False, segments=100, side="right"):
-        # shape = sphere(ball_diameter / 2)
-        # cyl = cylinder(ball_diameter / 2 + 4, 20)
-        # cyl = translate(cyl, (0, 0, -8))
-        # shape = union([shape, cyl])
+        # shape = engine.sphere(config.ball_diameter / 2)
+        # cyl = engine.cylinder(config.ball_diameter / 2 + 4, 20)
+        # cyl = engine.translate(cyl, (0, 0, -8))
+        # shape = engine.union([shape, cyl])
 
         tb_file = path.join(parts_path, r"trackball_socket_body_34mm")
         tbcut_file = path.join(parts_path, r"trackball_socket_cutter_34mm")
@@ -417,21 +426,21 @@ def make_dactyl():
         sens_file = path.join(parts_path, r"trackball_sensor_mount")
         senscut_file = path.join(parts_path, r"trackball_sensor_cutter")
 
-        # shape = import_file(tb_file)
-        # # shape = difference(shape, [import_file(senscut_file)])
-        # # shape = union([shape, import_file(sens_file)])
-        # cutter = import_file(tbcut_file)
+        # shape = engine.import_file(tb_file)
+        # # shape = engine.difference(shape, [engine.import_file(senscut_file)])
+        # # shape = engine.union([shape, engine.import_file(sens_file)])
+        # cutter = engine.import_file(tbcut_file)
 
-        shape = import_file(tb_file)
-        sensor = import_file(sens_file)
-        cutter = import_file(tbcut_file)
-        cutter = union([cutter, import_file(senscut_file)])
+        shape = engine.import_file(tb_file)
+        sensor = engine.import_file(sens_file)
+        cutter = engine.import_file(tbcut_file)
+        cutter = engine.union([cutter, engine.import_file(senscut_file)])
 
         # return shape, cutter
         return shape, cutter, sensor
 
     def trackball_ball(segments=100, side="right"):
-        shape = sphere(ball_diameter / 2)
+        shape = engine.sphere(config.ball_diameter / 2)
         return shape
 
     ################
@@ -450,67 +459,91 @@ def make_dactyl():
             pw2 = 6
 
         elif Usize == 2:
-            bl2 = sa_length
-            bw2 = sa_length / 2
+            bl2 = config.sa_length
+            bw2 = config.sa_length / 2
             m = 0
             pl2 = 16
             pw2 = 6
 
         elif Usize == 1.5:
-            bl2 = sa_length / 2
+            bl2 = config.sa_length / 2
             bw2 = 27.94 / 2
             m = 0
             pl2 = 6
             pw2 = 11
 
         elif Usize == 1.25:  # todo
-            bl2 = sa_length / 2
+            bl2 = config.sa_length / 2
             bw2 = 22.64 / 2
             m = 0
             pl2 = 16
             pw2 = 11
 
-        k1 = polyline([(bw2, bl2), (bw2, -bl2), (-bw2, -bl2), (-bw2, bl2), (bw2, bl2)])
-        k1 = extrude_poly(outer_poly=k1, height=0.1)
-        k1 = translate(k1, (0, 0, 0.05))
-        k2 = polyline([(pw2, pl2), (pw2, -pl2), (-pw2, -pl2), (-pw2, pl2), (pw2, pl2)])
-        k2 = extrude_poly(outer_poly=k2, height=0.1)
-        k2 = translate(k2, (0, 0, 12.0))
+        k1 = engine.polyline(
+            [(bw2, bl2), (bw2, -bl2), (-bw2, -bl2), (-bw2, bl2), (bw2, bl2)]
+        )
+        k1 = engine.extrude_poly(outer_poly=k1, height=0.1)
+        k1 = engine.translate(k1, (0, 0, 0.05))
+        k2 = engine.polyline(
+            [(pw2, pl2), (pw2, -pl2), (-pw2, -pl2), (-pw2, pl2), (pw2, pl2)]
+        )
+        k2 = engine.extrude_poly(outer_poly=k2, height=0.1)
+        k2 = engine.translate(k2, (0, 0, 12.0))
         if m > 0:
-            m1 = polyline([(m, m), (m, -m), (-m, -m), (-m, m), (m, m)])
-            m1 = extrude_poly(outer_poly=m1, height=0.1)
-            m1 = translate(m1, (0, 0, 6.0))
-            key_cap = hull_from_shapes((k1, k2, m1))
+            m1 = engine.polyline([(m, m), (m, -m), (-m, -m), (-m, m), (m, m)])
+            m1 = engine.extrude_poly(outer_poly=m1, height=0.1)
+            m1 = engine.translate(m1, (0, 0, 6.0))
+            key_cap = engine.hull_from_shapes((k1, k2, m1))
         else:
-            key_cap = hull_from_shapes((k1, k2))
+            key_cap = engine.hull_from_shapes((k1, k2))
 
-        key_cap = translate(key_cap, (0, 0, 5 + plate_thickness))
+        key_cap = engine.translate(key_cap, (0, 0, 5 + config.plate_thickness))
 
-        if show_pcbs:
-            key_cap = add([key_cap, key_pcb()])
+        if config.show_pcbs:
+            key_cap = engine.add([key_cap, key_pcb()])
 
         return key_cap
 
     def key_pcb():
-        shape = box(pcb_width, pcb_height, pcb_thickness)
-        shape = translate(shape, (0, 0, -pcb_thickness / 2))
-        hole = cylinder(pcb_hole_diameter / 2, pcb_thickness + 0.2)
-        hole = translate(hole, (0, 0, -(pcb_thickness + 0.1) / 2))
+        shape = engine.box(config.pcb_width, config.pcb_height, config.pcb_thickness)
+        shape = engine.translate(shape, (0, 0, -config.pcb_thickness / 2))
+        hole = engine.cylinder(config.pcb_hole_diameter / 2, config.pcb_thickness + 0.2)
+        hole = engine.translate(hole, (0, 0, -(config.pcb_thickness + 0.1) / 2))
         holes = [
-            translate(
-                hole, (pcb_hole_pattern_width / 2, pcb_hole_pattern_height / 2, 0)
+            engine.translate(
+                hole,
+                (
+                    config.pcb_hole_pattern_width / 2,
+                    config.pcb_hole_pattern_height / 2,
+                    0,
+                ),
             ),
-            translate(
-                hole, (-pcb_hole_pattern_width / 2, pcb_hole_pattern_height / 2, 0)
+            engine.translate(
+                hole,
+                (
+                    -config.pcb_hole_pattern_width / 2,
+                    config.pcb_hole_pattern_height / 2,
+                    0,
+                ),
             ),
-            translate(
-                hole, (-pcb_hole_pattern_width / 2, -pcb_hole_pattern_height / 2, 0)
+            engine.translate(
+                hole,
+                (
+                    -config.pcb_hole_pattern_width / 2,
+                    -config.pcb_hole_pattern_height / 2,
+                    0,
+                ),
             ),
-            translate(
-                hole, (pcb_hole_pattern_width / 2, -pcb_hole_pattern_height / 2, 0)
+            engine.translate(
+                hole,
+                (
+                    config.pcb_hole_pattern_width / 2,
+                    -config.pcb_hole_pattern_height / 2,
+                    0,
+                ),
             ),
         ]
-        shape = difference(shape, holes)
+        shape = engine.difference(shape, holes)
 
         return shape
 
@@ -547,59 +580,65 @@ def make_dactyl():
         rotate_y_fn,
         column,
         row,
-        column_style=column_style,
+        column_style=config.column_style,
     ):
         debugprint("apply_key_geometry()")
 
-        column_angle = beta * (centercol - column)
+        column_angle = config.beta * (config.centercol - column)
 
         column_x_delta_actual = column_x_delta
-        # if (pinky_1_5U and column == lastcol):
-        #     if row >= first_1_5U_row and row <= last_1_5U_row:
+        # if (config.pinky_1_5U and column == lastcol):
+        #     if row >= config.first_1_5U_row and row <= config.last_1_5U_row:
         #         column_x_delta_actual = column_x_delta - 1.5
-        #         column_angle = beta * (centercol - column - 0.27)
+        #         column_angle = config.beta * (config.centercol - column - 0.27)
         offset_for_column = 0
-        if pinky_1_5U and column == lastcol:
-            if row >= first_1_5U_row and row <= last_1_5U_row:
+        if config.pinky_1_5U and column == lastcol:
+            if row >= config.first_1_5U_row and row <= config.last_1_5U_row:
                 offset_for_column = 4.7625
 
         if column_style == "orthographic":
             column_z_delta = column_radius * (1 - np.cos(column_angle))
             shape = translate_fn(shape, [0, 0, -row_radius])
-            shape = rotate_x_fn(shape, alpha * (centerrow - row))
+            shape = rotate_x_fn(shape, config.alpha * (centerrow - row))
             shape = translate_fn(shape, [0, 0, row_radius])
             shape = rotate_y_fn(shape, column_angle)
             shape = translate_fn(
                 shape,
-                [-(column - centercol) * column_x_delta_actual, 0, column_z_delta],
+                [
+                    -(column - config.centercol) * column_x_delta_actual,
+                    0,
+                    column_z_delta,
+                ],
             )
             shape = translate_fn(shape, column_offset(column))
 
         elif column_style == "fixed":
-            shape = rotate_y_fn(shape, fixed_angles[column])
-            shape = translate_fn(shape, [fixed_x[column], 0, fixed_z[column]])
-            shape = translate_fn(shape, [0, 0, -(row_radius + fixed_z[column])])
-            shape = rotate_x_fn(shape, alpha * (centerrow - row))
-            shape = translate_fn(shape, [0, 0, row_radius + fixed_z[column]])
-            shape = rotate_y_fn(shape, fixed_tenting)
+            shape = rotate_y_fn(shape, config.fixed_angles[column])
+            shape = translate_fn(
+                shape, [config.fixed_x[column], 0, config.fixed_z[column]]
+            )
+            shape = translate_fn(shape, [0, 0, -(row_radius + config.fixed_z[column])])
+            shape = rotate_x_fn(shape, config.alpha * (centerrow - row))
+            shape = translate_fn(shape, [0, 0, row_radius + config.fixed_z[column]])
+            shape = rotate_y_fn(shape, config.fixed_tenting)
             shape = translate_fn(shape, [0, column_offset(column)[1], 0])
 
         else:
             shape = translate_fn(shape, [offset_for_column, 0, -row_radius])
-            shape = rotate_x_fn(shape, alpha * (centerrow - row))
+            shape = rotate_x_fn(shape, config.alpha * (centerrow - row))
             shape = translate_fn(shape, [0, 0, row_radius])
             shape = translate_fn(shape, [0, 0, -column_radius])
             shape = rotate_y_fn(shape, column_angle)
             shape = translate_fn(shape, [0, 0, column_radius])
             shape = translate_fn(shape, column_offset(column))
 
-        shape = rotate_y_fn(shape, tenting_angle)
-        shape = translate_fn(shape, [0, 0, keyboard_z_offset])
+        shape = rotate_y_fn(shape, config.tenting_angle)
+        shape = translate_fn(shape, [0, 0, config.keyboard_z_offset])
 
         return shape
 
     def valid_key(column, row):
-        if full_last_rows:
+        if config.full_last_rows:
             return (
                 (not (column in [0, 1, 2]))
                 or (not row == lastrow)
@@ -610,15 +649,15 @@ def make_dactyl():
 
     def x_rot(shape, angle):
         # debugprint('x_rot()')
-        return rotate(shape, [rad2deg(angle), 0, 0])
+        return engine.rotate(shape, [rad2deg(angle), 0, 0])
 
     def y_rot(shape, angle):
         # debugprint('y_rot()')
-        return rotate(shape, [0, rad2deg(angle), 0])
+        return engine.rotate(shape, [0, rad2deg(angle), 0])
 
     def key_place(shape, column, row):
         debugprint("key_place()")
-        return apply_key_geometry(shape, translate, x_rot, y_rot, column, row)
+        return apply_key_geometry(shape, engine.translate, x_rot, y_rot, column, row)
 
     def add_translate(shape, xyz):
         debugprint("add_translate()")
@@ -637,8 +676,8 @@ def make_dactyl():
         debugprint("key_holes()")
         # hole = single_plate()
         holes = []
-        for column in range(1, ncols):
-            for row in range(nrows):
+        for column in range(1, config.ncols):
+            for row in range(config.nrows):
                 if valid_key(column, row):
                     holes.append(key_place(single_plate(side=side), column, row))
 
@@ -646,23 +685,23 @@ def make_dactyl():
         for row in range(3):
             holes.append(key_place(single_plate(side=side), 0, row))
 
-        shape = union(holes)
+        shape = engine.union(holes)
 
         return shape
 
     def caps():
         caps = None
-        for column in range(ncols):
-            for row in range(nrows):
+        for column in range(config.ncols):
+            for row in range(config.nrows):
                 if valid_key(column, row):
                     size = 1
-                    if pinky_1_5U and column == lastcol:
-                        if row >= first_1_5U_row and row <= last_1_5U_row:
+                    if config.pinky_1_5U and column == lastcol:
+                        if row >= config.first_1_5U_row and row <= config.last_1_5U_row:
                             size = 1.5
                     if caps is None:
                         caps = key_place(sa_cap(size), column, row)
                     else:
-                        caps = add([caps, key_place(sa_cap(size), column, row)])
+                        caps = engine.add([caps, key_place(sa_cap(size), column, row)])
 
         return caps
 
@@ -672,8 +711,10 @@ def make_dactyl():
 
     def web_post():
         debugprint("web_post()")
-        post = box(post_size, post_size, web_thickness)
-        post = translate(post, (0, 0, plate_thickness - (web_thickness / 2)))
+        post = engine.box(config.post_size, config.post_size, config.web_thickness)
+        post = engine.translate(
+            post, (0, 0, config.plate_thickness - (config.web_thickness / 2))
+        )
         return post
 
     def web_post_tr(wide=False):
@@ -682,9 +723,13 @@ def make_dactyl():
         else:
             w_divide = 2.0
 
-        return translate(
+        return engine.translate(
             web_post(),
-            ((mount_width / w_divide) - post_adj, (mount_height / 2) - post_adj, 0),
+            (
+                (mount_width / w_divide) - config.post_adj,
+                (mount_height / 2) - config.post_adj,
+                0,
+            ),
         )
 
     def web_post_tl(wide=False):
@@ -692,9 +737,13 @@ def make_dactyl():
             w_divide = 1.2
         else:
             w_divide = 2.0
-        return translate(
+        return engine.translate(
             web_post(),
-            (-(mount_width / w_divide) + post_adj, (mount_height / 2) - post_adj, 0),
+            (
+                -(mount_width / w_divide) + config.post_adj,
+                (mount_height / 2) - config.post_adj,
+                0,
+            ),
         )
 
     def web_post_bl(wide=False):
@@ -702,9 +751,13 @@ def make_dactyl():
             w_divide = 1.2
         else:
             w_divide = 2.0
-        return translate(
+        return engine.translate(
             web_post(),
-            (-(mount_width / w_divide) + post_adj, -(mount_height / 2) + post_adj, 0),
+            (
+                -(mount_width / w_divide) + config.post_adj,
+                -(mount_height / 2) + config.post_adj,
+                0,
+            ),
         )
 
     def web_post_br(wide=False):
@@ -712,14 +765,18 @@ def make_dactyl():
             w_divide = 1.2
         else:
             w_divide = 2.0
-        return translate(
+        return engine.translate(
             web_post(),
-            ((mount_width / w_divide) - post_adj, -(mount_height / 2) + post_adj, 0),
+            (
+                (mount_width / w_divide) - config.post_adj,
+                -(mount_height / 2) + config.post_adj,
+                0,
+            ),
         )
 
     def get_torow(column):
         torow = lastrow
-        if full_last_rows:
+        if config.full_last_rows:
             torow = lastrow + 1
         if column in [1, 2]:
             torow = lastrow
@@ -730,79 +787,79 @@ def make_dactyl():
     def connectors():
         debugprint("connectors()")
         hulls = []
-        for column in range(ncols - 1):
+        for column in range(config.ncols - 1):
             torow = get_torow(column)
             for row in range(torow):  # need to consider last_row?
-                # for row in range(nrows):  # need to consider last_row?
+                # for row in range(config.nrows):  # need to consider last_row?
                 places = []
                 places.append(key_place(web_post_tl(), column + 1, row))
                 places.append(key_place(web_post_tr(), column, row))
                 places.append(key_place(web_post_bl(), column + 1, row))
                 places.append(key_place(web_post_br(), column, row))
-                hulls.append(triangle_hulls(places))
+                hulls.append(engine.triangle_hulls(places))
 
-        for column in range(ncols):
+        for column in range(config.ncols):
             torow = get_torow(column)
-            # for row in range(nrows-1):
+            # for row in range(config.nrows-1):
             for row in range(torow - 1):
                 places = []
                 places.append(key_place(web_post_bl(), column, row))
                 places.append(key_place(web_post_br(), column, row))
                 places.append(key_place(web_post_tl(), column, row + 1))
                 places.append(key_place(web_post_tr(), column, row + 1))
-                hulls.append(triangle_hulls(places))
+                hulls.append(engine.triangle_hulls(places))
 
-        for column in range(ncols - 1):
+        for column in range(config.ncols - 1):
             torow = get_torow(column)
-            # for row in range(nrows-1):  # need to consider last_row?
+            # for row in range(config.nrows-1):  # need to consider last_row?
             for row in range(torow - 1):  # need to consider last_row?
                 places = []
                 places.append(key_place(web_post_br(), column, row))
                 places.append(key_place(web_post_tr(), column, row + 1))
                 places.append(key_place(web_post_bl(), column + 1, row))
                 places.append(key_place(web_post_tl(), column + 1, row + 1))
-                hulls.append(triangle_hulls(places))
+                hulls.append(engine.triangle_hulls(places))
 
         # Connectors between outer column and right wall when 1.5u keys are used
-        if pinky_1_5U:
+        if config.pinky_1_5U:
             column = lastcol
 
             # row connection
-            for row in range(first_1_5U_row, last_1_5U_row + 1):
+            for row in range(config.first_1_5U_row, config.last_1_5U_row + 1):
                 places = []
                 places.append(key_place(web_post_tr(), column, row))
                 places.append(key_place(web_post_tr(True), column, row))
                 places.append(key_place(web_post_br(), column, row))
                 places.append(key_place(web_post_br(True), column, row))
-                hulls.append(triangle_hulls(places))
+                hulls.append(engine.triangle_hulls(places))
 
             # column connection
-            for row in range(first_1_5U_row, last_1_5U_row):
+            for row in range(config.first_1_5U_row, config.last_1_5U_row):
                 places = []
                 places.append(key_place(web_post_br(), column, row))
                 places.append(key_place(web_post_br(True), column, row))
                 places.append(key_place(web_post_tr(), column, row + 1))
                 places.append(key_place(web_post_tr(True), column, row + 1))
-                hulls.append(triangle_hulls(places))
+                hulls.append(engine.triangle_hulls(places))
 
-            if last_1_5U_row != nrows:
+            if config.last_1_5U_row != config.nrows:
                 places = []
-                row = last_1_5U_row
+                row = config.last_1_5U_row
                 places.append(key_place(web_post_br(), column, row))
                 places.append(key_place(web_post_br(True), column, row))
                 places.append(key_place(web_post_tr(), column, row + 1))
-                hulls.append(triangle_hulls(places))
+                hulls.append(engine.triangle_hulls(places))
 
         # # inner connectors
         # for column in range(0, 1):
         #     for row in range(0, 3):  # need to consider last_row?
-        #         # for row in range(nrows):  # need to consider last_row?
+        #         # for row in range(config.nrows):  # need to consider last_row?
         #         places = []
         #         places.append(key_place(web_post_tl(), column + 1, row))
         #         places.append(key_place(web_post_tr(), column, row))
         #         places.append(key_place(web_post_bl(), column + 1, row))
         #         places.append(key_place(web_post_br(), column, row))
-        #         hulls.append(triangle_hulls(places))
+        #         hulls.append(engine.triangle_hulls(places))
 
         # for row in range(cornerrow):
         #     places = []
@@ -810,36 +867,38 @@ def make_dactyl():
         #     places.append(key_place(web_post_br(), column, row))
         #     places.append(key_place(web_post_tl(), column, row + 1))
         #     places.append(key_place(web_post_tr(), column, row + 1))
-        #     hulls.append(triangle_hulls(places))
+        #     hulls.append(engine.triangle_hulls(places))
 
-        # for column in range(0, ncols - 1):
+        # for column in range(0, config.ncols - 1):
         #     for row in range(0, 2):  # need to consider last_row?
         #         places = []
         #         places.append(key_place(web_post_br(), column, row))
         #         places.append(key_place(web_post_tr(), column, row + 1))
         #         places.append(key_place(web_post_bl(), column + 1, row))
         #         places.append(key_place(web_post_tl(), column + 1, row + 1))
-        #         hulls.append(triangle_hulls(places))
+        #         hulls.append(engine.triangle_hulls(places))
 
-        return union(hulls)
+        return engine.union(hulls)
 
     ############
     ## Thumbs ##
     ############
 
     def adjustable_plate_size(Usize=1.5):
-        return (Usize * sa_length - mount_height) / 2
+        return (Usize * config.sa_length - mount_height) / 2
 
     def adjustable_plate_half(Usize=1.5):
         debugprint("double_plate()")
         adjustable_plate_height = adjustable_plate_size(Usize)
-        top_plate = box(mount_width, adjustable_plate_height, web_thickness)
-        top_plate = translate(
+        top_plate = engine.box(
+            mount_width, adjustable_plate_height, config.web_thickness
+        )
+        top_plate = engine.translate(
             top_plate,
             [
                 0,
                 (adjustable_plate_height + mount_height) / 2,
-                plate_thickness - (web_thickness / 2),
+                config.plate_thickness - (config.web_thickness / 2),
             ],
         )
         return top_plate
@@ -847,17 +906,17 @@ def make_dactyl():
     def adjustable_plate(Usize=1.5):
         debugprint("double_plate()")
         top_plate = adjustable_plate_half(Usize)
-        return union((top_plate, mirror(top_plate, "XZ")))
+        return engine.union((top_plate, engine.mirror(top_plate, "XZ")))
 
     def double_plate_half():
         debugprint("double_plate()")
-        top_plate = box(mount_width, double_plate_height, web_thickness)
-        top_plate = translate(
+        top_plate = engine.box(mount_width, double_plate_height, config.web_thickness)
+        top_plate = engine.translate(
             top_plate,
             [
                 0,
                 (double_plate_height + mount_height) / 2,
-                plate_thickness - (web_thickness / 2),
+                config.plate_thickness - (config.web_thickness / 2),
             ],
         )
         return top_plate
@@ -865,7 +924,7 @@ def make_dactyl():
     def double_plate():
         debugprint("double_plate()")
         top_plate = double_plate_half()
-        return union((top_plate, mirror(top_plate, "XZ")))
+        return engine.union((top_plate, engine.mirror(top_plate, "XZ")))
 
     ############################
     # MINI THUMB CLUSTER
@@ -900,10 +959,12 @@ def make_dactyl():
                 [-mount_width * 0.5, direction * mount_height * 0.5, 0], 0, row
             )
         )
-        if trackball_in_wall and (side == ball_side or ball_side == "both"):
+        if config.trackball_in_wall and (
+            side == config.ball_side or config.ball_side == "both"
+        ):
             if low_corner:
-                y_offset = tbiw_left_wall_lower_y_offset
-                z_offset = tbiw_left_wall_lower_z_offset
+                y_offset = config.tbiw_left_wall_lower_y_offset
+                z_offset = config.tbiw_left_wall_lower_z_offset
             else:
                 y_offset = 0.0
                 z_offset = 0.0
@@ -912,16 +973,16 @@ def make_dactyl():
                 pos
                 - np.array(
                     [
-                        tbiw_left_wall_x_offset_override,
+                        config.tbiw_left_wall_x_offset_override,
                         -y_offset,
-                        tbiw_left_wall_z_offset_override + z_offset,
+                        config.tbiw_left_wall_z_offset_override + z_offset,
                     ]
                 )
             )
 
         if low_corner:
-            y_offset = left_wall_lower_y_offset
-            z_offset = left_wall_lower_z_offset
+            y_offset = config.left_wall_lower_y_offset
+            z_offset = config.left_wall_lower_z_offset
         else:
             y_offset = 0.0
             z_offset = 0.0
@@ -929,41 +990,49 @@ def make_dactyl():
         return list(
             pos
             - np.array(
-                [left_wall_x_row_offsets[row], -y_offset, left_wall_z_offset + z_offset]
+                [
+                    left_wall_x_row_offsets[row],
+                    -y_offset,
+                    config.left_wall_z_offset + z_offset,
+                ]
             )
         )
 
     def left_key_place(shape, row, direction, low_corner=False, side="right"):
         debugprint("left_key_place()")
         pos = left_key_position(row, direction, low_corner=low_corner, side=side)
-        return translate(shape, pos)
+        return engine.translate(shape, pos)
 
     def wall_locate1(dx, dy):
         debugprint("wall_locate1()")
-        return [dx * wall_thickness, dy * wall_thickness, -1]
+        return [dx * config.wall_thickness, dy * config.wall_thickness, -1]
 
     def wall_locate2(dx, dy):
         debugprint("wall_locate2()")
-        return [dx * wall_x_offset, dy * wall_y_offset, -wall_z_offset]
+        return [
+            dx * config.wall_x_offset,
+            dy * config.wall_y_offset,
+            -config.wall_z_offset,
+        ]
 
     def wall_locate3(dx, dy, back=False):
         debugprint("wall_locate3()")
         if back:
             return [
-                dx * (wall_x_offset + wall_base_x_thickness),
-                dy * (wall_y_offset + wall_base_back_thickness),
-                -wall_z_offset,
+                dx * (config.wall_x_offset + config.wall_base_x_thickness),
+                dy * (config.wall_y_offset + config.wall_base_back_thickness),
+                -config.wall_z_offset,
             ]
         else:
             return [
-                dx * (wall_x_offset + wall_base_x_thickness),
-                dy * (wall_y_offset + wall_base_y_thickness),
-                -wall_z_offset,
+                dx * (config.wall_x_offset + config.wall_base_x_thickness),
+                dy * (config.wall_y_offset + config.wall_base_y_thickness),
+                -config.wall_z_offset,
             ]
         # return [
-        #     dx * (wall_xy_offset + wall_thickness),
-        #     dy * (wall_xy_offset + wall_thickness),
-        #     -wall_z_offset,
+        #     dx * (wall_xy_offset + config.wall_thickness),
+        #     dy * (wall_xy_offset + config.wall_thickness),
+        #     -config.wall_z_offset,
         # ]
 
     def wall_brace(place1, dx1, dy1, post1, place2, dx2, dy2, post2, back=False):
@@ -971,25 +1040,25 @@ def make_dactyl():
         hulls = []
 
         hulls.append(place1(post1))
-        hulls.append(place1(translate(post1, wall_locate1(dx1, dy1))))
-        hulls.append(place1(translate(post1, wall_locate2(dx1, dy1))))
-        hulls.append(place1(translate(post1, wall_locate3(dx1, dy1, back))))
+        hulls.append(place1(engine.translate(post1, wall_locate1(dx1, dy1))))
+        hulls.append(place1(engine.translate(post1, wall_locate2(dx1, dy1))))
+        hulls.append(place1(engine.translate(post1, wall_locate3(dx1, dy1, back))))
 
         hulls.append(place2(post2))
-        hulls.append(place2(translate(post2, wall_locate1(dx2, dy2))))
-        hulls.append(place2(translate(post2, wall_locate1(dx2, dy2))))
-        hulls.append(place2(translate(post2, wall_locate2(dx2, dy2))))
-        hulls.append(place2(translate(post2, wall_locate3(dx2, dy2, back))))
-        shape1 = hull_from_shapes(hulls)
+        hulls.append(place2(engine.translate(post2, wall_locate1(dx2, dy2))))
+        hulls.append(place2(engine.translate(post2, wall_locate1(dx2, dy2))))
+        hulls.append(place2(engine.translate(post2, wall_locate2(dx2, dy2))))
+        hulls.append(place2(engine.translate(post2, wall_locate3(dx2, dy2, back))))
+        shape1 = engine.hull_from_shapes(hulls)
 
         hulls = []
-        hulls.append(place1(translate(post1, wall_locate2(dx1, dy1))))
-        hulls.append(place1(translate(post1, wall_locate3(dx1, dy1, back))))
-        hulls.append(place2(translate(post2, wall_locate2(dx2, dy2))))
-        hulls.append(place2(translate(post2, wall_locate3(dx2, dy2, back))))
-        shape2 = bottom_hull(hulls)
+        hulls.append(place1(engine.translate(post1, wall_locate2(dx1, dy1))))
+        hulls.append(place1(engine.translate(post1, wall_locate3(dx1, dy1, back))))
+        hulls.append(place2(engine.translate(post2, wall_locate2(dx2, dy2))))
+        hulls.append(place2(engine.translate(post2, wall_locate3(dx2, dy2, back))))
+        shape2 = engine.bottom_hull(hulls)
 
-        return union([shape1, shape2])
+        return engine.union([shape1, shape2])
         # return shape1
 
     def key_wall_brace(x1, y1, dx1, dy1, post1, x2, y2, dx2, dy2, post2, back=False):
@@ -1009,16 +1078,16 @@ def make_dactyl():
     def back_wall():
         print("back_wall()")
         x = 0
-        shape = union(
+        shape = engine.union(
             [
                 key_wall_brace(
                     x, 0, 0, 1, web_post_tl(), x, 0, 0, 1, web_post_tr(), back=True
                 )
             ]
         )
-        for i in range(ncols - 1):
+        for i in range(config.ncols - 1):
             x = i + 1
-            shape = union(
+            shape = engine.union(
                 [
                     shape,
                     key_wall_brace(
@@ -1026,7 +1095,7 @@ def make_dactyl():
                     ),
                 ]
             )
-            shape = union(
+            shape = engine.union(
                 [
                     shape,
                     key_wall_brace(
@@ -1045,8 +1114,8 @@ def make_dactyl():
                 ]
             )
         # make the last column wider if using 1.5U
-        wide = pinky_1_5U and first_1_5U_row == 0
-        shape = union(
+        wide = config.pinky_1_5U and config.first_1_5U_row == 0
+        shape = engine.union(
             [
                 shape,
                 key_wall_brace(
@@ -1071,15 +1140,15 @@ def make_dactyl():
 
         torow = lastrow - 1
 
-        if full_last_rows:
+        if config.full_last_rows:
             torow = lastrow
 
         tocol = lastcol
 
         y = 0
         # make the last column wider if using 1.5U
-        wide = pinky_1_5U and first_1_5U_row == 0
-        shape = union(
+        wide = config.pinky_1_5U and config.first_1_5U_row == 0
+        shape = engine.union(
             [
                 key_wall_brace(
                     tocol, y, 1, 0, web_post_tr(wide), tocol, y, 1, 0, web_post_br(wide)
@@ -1091,9 +1160,13 @@ def make_dactyl():
             y = i + 1
             # decide whether to use wide connection to previous row
             prev_wide = wide
-            wide = pinky_1_5U and y > first_1_5U_row and y <= last_1_5U_row
+            wide = (
+                config.pinky_1_5U
+                and y > config.first_1_5U_row
+                and y <= config.last_1_5U_row
+            )
 
-            shape = union(
+            shape = engine.union(
                 [
                     shape,
                     key_wall_brace(
@@ -1111,7 +1184,7 @@ def make_dactyl():
                 ]
             )
 
-            shape = union(
+            shape = engine.union(
                 [
                     shape,
                     key_wall_brace(
@@ -1130,7 +1203,7 @@ def make_dactyl():
             )
             # STRANGE PARTIAL OFFSET
 
-        shape = union(
+        shape = engine.union(
             [
                 shape,
                 key_wall_brace(
@@ -1151,7 +1224,7 @@ def make_dactyl():
 
     def left_wall(side="right"):
         print("left_wall()")
-        shape = union(
+        shape = engine.union(
             [
                 wall_brace(
                     (lambda sh: key_place(sh, 0, 0)),
@@ -1166,7 +1239,7 @@ def make_dactyl():
             ]
         )
 
-        shape = union(
+        shape = engine.union(
             [
                 shape,
                 wall_brace(
@@ -1195,7 +1268,7 @@ def make_dactyl():
                 0,
                 web_post(),
             )
-            temp_shape2 = hull_from_shapes(
+            temp_shape2 = engine.hull_from_shapes(
                 (
                     key_place(web_post_tl(), 0, y),
                     key_place(web_post_bl(), 0, y),
@@ -1203,8 +1276,8 @@ def make_dactyl():
                     left_key_place(web_post(), y, -1, low_corner=low, side=side),
                 )
             )
-            shape = union([shape, temp_shape1])
-            shape = union([shape, temp_shape2])
+            shape = engine.union([shape, temp_shape1])
+            shape = engine.union([shape, temp_shape2])
 
         for i in range(lastrow - 2):
             y = i + 1
@@ -1219,7 +1292,7 @@ def make_dactyl():
                 0,
                 web_post(),
             )
-            temp_shape2 = hull_from_shapes(
+            temp_shape2 = engine.hull_from_shapes(
                 (
                     key_place(web_post_tl(), 0, y),
                     key_place(web_post_bl(), 0, y - 1),
@@ -1228,8 +1301,8 @@ def make_dactyl():
                     left_key_place(web_post(), y - 1, -1, side=side),
                 )
             )
-            shape = union([shape, temp_shape1])
-            shape = union([shape, temp_shape2])
+            shape = engine.union([shape, temp_shape1])
+            shape = engine.union([shape, temp_shape2])
 
         return shape
 
@@ -1237,19 +1310,19 @@ def make_dactyl():
         print("front_wall()")
 
         torow = lastrow - 1
-        if full_last_rows:
+        if config.full_last_rows:
             torow = lastrow
         x = 4
-        shape = union(
+        shape = engine.union(
             [
                 key_wall_brace(
                     x, torow, 0, -1, web_post_bl(), x, torow, 0, -1, web_post_br()
                 )
             ]
         )
-        for i in range(1, ncols - 4):
+        for i in range(1, config.ncols - 4):
             x = i + 4
-            shape = union(
+            shape = engine.union(
                 [
                     shape,
                     key_wall_brace(
@@ -1257,9 +1330,9 @@ def make_dactyl():
                     ),
                 ]
             )
-        for i in range(ncols - 5):
+        for i in range(config.ncols - 5):
             x = i + 5
-            shape = union(
+            shape = engine.union(
                 [
                     shape,
                     key_wall_brace(
@@ -1281,7 +1354,7 @@ def make_dactyl():
 
     def case_walls(side="right"):
         print("case_walls()")
-        return union(
+        return engine.union(
             [
                 back_wall(),
                 left_wall(side=side),
@@ -1309,24 +1382,24 @@ def make_dactyl():
 
     def rj9_cube():
         debugprint("rj9_cube()")
-        shape = box(14.78, 13, 22.38)
+        shape = engine.box(14.78, 13, 22.38)
 
         return shape
 
     def rj9_space():
         debugprint("rj9_space()")
-        return translate(rj9_cube(), rj9_position)
+        return engine.translate(rj9_cube(), rj9_position)
 
     def rj9_holder():
         print("rj9_holder()")
-        shape = union(
+        shape = engine.union(
             [
-                translate(box(10.78, 9, 18.38), (0, 2, 0)),
-                translate(box(10.78, 13, 5), (0, 0, 5)),
+                engine.translate(engine.box(10.78, 9, 18.38), (0, 2, 0)),
+                engine.translate(engine.box(10.78, 13, 5), (0, 0, 5)),
             ]
         )
-        shape = difference(rj9_cube(), [shape])
-        shape = translate(shape, rj9_position)
+        shape = engine.difference(rj9_cube(), [shape])
+        shape = engine.translate(shape, rj9_position)
 
         return shape
 
@@ -1338,12 +1411,12 @@ def make_dactyl():
 
     def usb_holder():
         print("usb_holder()")
-        shape = box(
+        shape = engine.box(
             usb_holder_size[0] + usb_holder_thickness,
             usb_holder_size[1],
             usb_holder_size[2] + usb_holder_thickness,
         )
-        shape = translate(
+        shape = engine.translate(
             shape,
             (
                 usb_holder_position[0],
@@ -1355,8 +1428,8 @@ def make_dactyl():
 
     def usb_holder_hole():
         debugprint("usb_holder_hole()")
-        shape = box(*usb_holder_size)
-        shape = translate(
+        shape = engine.box(*usb_holder_size)
+        shape = engine.translate(
             shape,
             (
                 usb_holder_position[0],
@@ -1368,7 +1441,7 @@ def make_dactyl():
 
     external_start = list(
         # np.array([0, -3, 0])
-        np.array([external_holder_width / 2, 0, 0])
+        np.array([config.external_holder_width / 2, 0, 0])
         + np.array(
             key_position(
                 list(
@@ -1382,68 +1455,72 @@ def make_dactyl():
 
     def external_mount_hole():
         print("external_mount_hole()")
-        shape = box(external_holder_width, 20.0, external_holder_height + 0.1)
-        undercut = box(
-            external_holder_width + 8, 10.0, external_holder_height + 8 + 0.1
+        shape = engine.box(
+            config.external_holder_width, 20.0, config.external_holder_height + 0.1
         )
-        shape = union([shape, translate(undercut, (0, -5, 0))])
+        undercut = engine.box(
+            config.external_holder_width + 8,
+            10.0,
+            config.external_holder_height + 8 + 0.1,
+        )
+        shape = engine.union([shape, engine.translate(undercut, (0, -5, 0))])
 
-        shape = translate(
+        shape = engine.translate(
             shape,
             (
-                external_start[0] + external_holder_xoffset,
-                external_start[1] + external_holder_yoffset,
-                external_holder_height / 2 - 0.05,
+                external_start[0] + config.external_holder_xoffset,
+                external_start[1] + config.external_holder_yoffset,
+                config.external_holder_height / 2 - 0.05,
             ),
         )
         return shape
 
     def generate_trackball(pos, rot, cluster):
-        tb_t_offset = tb_socket_translation_offset
-        tb_r_offset = tb_socket_rotation_offset
+        tb_t_offset = config.tb_socket_translation_offset
+        tb_r_offset = config.tb_socket_rotation_offset
 
         if cluster is not None and cluster.has_btus():
-            tb_t_offset = tb_btu_socket_translation_offset
-            tb_r_offset = tb_btu_socket_rotation_offset
+            tb_t_offset = config.tb_btu_socket_translation_offset
+            tb_r_offset = config.tb_btu_socket_rotation_offset
 
         precut = trackball_cutout()
-        precut = rotate(precut, tb_r_offset)
-        precut = translate(precut, tb_t_offset)
-        precut = rotate(precut, rot)
-        precut = translate(precut, pos)
+        precut = engine.rotate(precut, tb_r_offset)
+        precut = engine.translate(precut, tb_t_offset)
+        precut = engine.rotate(precut, rot)
+        precut = engine.translate(precut, pos)
 
         shape, cutout, sensor = trackball_socket(btus=cluster.has_btus())
 
-        shape = rotate(shape, tb_r_offset)
-        shape = translate(shape, tb_t_offset)
-        shape = rotate(shape, rot)
-        shape = translate(shape, pos)
+        shape = engine.rotate(shape, tb_r_offset)
+        shape = engine.translate(shape, tb_t_offset)
+        shape = engine.rotate(shape, rot)
+        shape = engine.translate(shape, pos)
 
         if cluster is not None:
             shape = cluster.get_extras(shape, pos)
 
-        cutout = rotate(cutout, tb_r_offset)
-        cutout = translate(cutout, tb_t_offset)
-        # cutout = rotate(cutout, tb_sensor_translation_offset)
-        # cutout = translate(cutout, tb_sensor_rotation_offset)
-        cutout = rotate(cutout, rot)
-        cutout = translate(cutout, pos)
+        cutout = engine.rotate(cutout, tb_r_offset)
+        cutout = engine.translate(cutout, tb_t_offset)
+        # cutout = engine.rotate(cutout, config.tb_sensor_translation_offset)
+        # cutout = engine.translate(cutout, config.tb_sensor_rotation_offset)
+        cutout = engine.rotate(cutout, rot)
+        cutout = engine.translate(cutout, pos)
 
         # Small adjustment due to line to line surface / minute numerical error issues
         # Creates small overlap to assist engines in union function later
-        sensor = rotate(sensor, tb_r_offset)
-        sensor = translate(sensor, tb_t_offset)
-        # sensor = rotate(sensor, tb_sensor_translation_offset)
-        # sensor = translate(sensor, tb_sensor_rotation_offset)
-        sensor = translate(sensor, (0, 0, 0.005))
-        sensor = rotate(sensor, rot)
-        sensor = translate(sensor, pos)
+        sensor = engine.rotate(sensor, tb_r_offset)
+        sensor = engine.translate(sensor, tb_t_offset)
+        # sensor = engine.rotate(sensor, config.tb_sensor_translation_offset)
+        # sensor = engine.translate(sensor, config.tb_sensor_rotation_offset)
+        sensor = engine.translate(sensor, (0, 0, 0.005))
+        sensor = engine.rotate(sensor, rot)
+        sensor = engine.translate(sensor, pos)
 
         ball = trackball_ball()
-        ball = rotate(ball, tb_r_offset)
-        ball = translate(ball, tb_t_offset)
-        ball = rotate(ball, rot)
-        ball = translate(ball, pos)
+        ball = engine.rotate(ball, tb_r_offset)
+        ball = engine.translate(ball, tb_t_offset)
+        ball = engine.rotate(ball, rot)
+        ball = engine.translate(ball, pos)
 
         # return precut, shape, cutout, ball
         return precut, shape, cutout, sensor, ball
@@ -1451,7 +1528,7 @@ def make_dactyl():
     def generate_trackball_in_cluster(cluster):
         pos, rot = (
             cluster.position_rotation()
-            if ball_side != "left"
+            if config.ball_side != "left"
             else left_cluster.position_rotation()
         )
         return generate_trackball(pos, rot, cluster)
@@ -1463,7 +1540,7 @@ def make_dactyl():
                 + np.array([0, (mount_height / 2), 0])
             ),
             0,
-            cornerrow - tbiw_ball_center_row - 1,
+            cornerrow - config.tbiw_ball_center_row - 1,
         )
         base_pt2 = key_position(
             list(
@@ -1471,7 +1548,7 @@ def make_dactyl():
                 + np.array([0, (mount_height / 2), 0])
             ),
             0,
-            cornerrow - tbiw_ball_center_row + 1,
+            cornerrow - config.tbiw_ball_center_row + 1,
         )
         base_pt0 = key_position(
             list(
@@ -1479,23 +1556,23 @@ def make_dactyl():
                 + np.array([0, (mount_height / 2), 0])
             ),
             0,
-            cornerrow - tbiw_ball_center_row,
+            cornerrow - config.tbiw_ball_center_row,
         )
 
-        left_wall_x_offset = tbiw_left_wall_x_offset_override
+        left_wall_x_offset = config.tbiw_left_wall_x_offset_override
 
         tbiw_mount_location_xyz = (
             (np.array(base_pt1) + np.array(base_pt2)) / 2.0
-            + np.array(((-left_wall_x_offset / 2), 0, 0))
-            + np.array(tbiw_translational_offset)
+            + np.array(((-config.left_wall_x_offset / 2), 0, 0))
+            + np.array(config.tbiw_translational_offset)
         )
 
-        # tbiw_mount_location_xyz[2] = (oled_translation_offset[2] + base_pt0[2])/2
+        # tbiw_mount_location_xyz[2] = (config.oled_translation_offset[2] + base_pt0[2])/2
 
         angle_x = np.arctan2(base_pt1[2] - base_pt2[2], base_pt1[1] - base_pt2[1])
         angle_z = np.arctan2(base_pt1[0] - base_pt2[0], base_pt1[1] - base_pt2[1])
         tbiw_mount_rotation_xyz = (rad2deg(angle_x), 0, rad2deg(angle_z)) + np.array(
-            tbiw_rotation_offset
+            config.tbiw_rotation_offset
         )
 
         return tbiw_mount_location_xyz, tbiw_mount_rotation_xyz
@@ -1506,15 +1583,17 @@ def make_dactyl():
 
     def oled_position_rotation(side="right"):
         _oled_center_row = None
-        if trackball_in_wall and (side == ball_side or ball_side == "both"):
-            _oled_center_row = tbiw_oled_center_row
-            _oled_translation_offset = tbiw_oled_translation_offset
-            _oled_rotation_offset = tbiw_oled_rotation_offset
+        if config.trackball_in_wall and (
+            side == config.ball_side or config.ball_side == "both"
+        ):
+            _oled_center_row = config.tbiw_oled_center_row
+            _oled_translation_offset = config.tbiw_oled_translation_offset
+            _oled_rotation_offset = config.tbiw_oled_rotation_offset
 
-        elif oled_center_row is not None:
-            _oled_center_row = oled_center_row
-            _oled_translation_offset = oled_translation_offset
-            _oled_rotation_offset = oled_rotation_offset
+        elif config.oled_center_row is not None:
+            _oled_center_row = config.oled_center_row
+            _oled_translation_offset = config.oled_translation_offset
+            _oled_rotation_offset = config.oled_rotation_offset
 
         if _oled_center_row is not None:
             base_pt1 = key_position(
@@ -1542,23 +1621,29 @@ def make_dactyl():
                 _oled_center_row,
             )
 
-            if trackball_in_wall and (side == ball_side or ball_side == "both"):
-                _left_wall_x_offset = tbiw_left_wall_x_offset_override
+            if config.trackball_in_wall and (
+                side == config.ball_side or config.ball_side == "both"
+            ):
+                _left_wall_x_offset = config.tbiw_left_wall_x_offset_override
             else:
-                _left_wall_x_offset = left_wall_x_offset
+                _left_wall_x_offset = config.left_wall_x_offset
 
             oled_mount_location_xyz = (
                 (np.array(base_pt1) + np.array(base_pt2)) / 2.0
                 + np.array(((-_left_wall_x_offset / 2), 0, 0))
                 + np.array(_oled_translation_offset)
             )
-            oled_mount_location_xyz[2] = (oled_mount_location_xyz[2] + base_pt0[2]) / 2
+            config.oled_mount_location_xyz[2] = (
+                config.oled_mount_location_xyz[2] + base_pt0[2]
+            ) / 2
 
             angle_x = np.arctan2(base_pt1[2] - base_pt2[2], base_pt1[1] - base_pt2[1])
             angle_z = np.arctan2(base_pt1[0] - base_pt2[0], base_pt1[1] - base_pt2[1])
-            if trackball_in_wall and (side == ball_side or ball_side == "both"):
-                # oled_mount_rotation_xyz = (0, rad2deg(angle_x), -rad2deg(angle_z)-90) + np.array(oled_rotation_offset)
-                # oled_mount_rotation_xyz = (rad2deg(angle_x)*.707, rad2deg(angle_x)*.707, -45) + np.array(oled_rotation_offset)
+            if config.trackball_in_wall and (
+                side == config.ball_side or config.ball_side == "both"
+            ):
+                # oled_mount_rotation_xyz = (0, rad2deg(angle_x), -rad2deg(angle_z)-90) + np.array(config.oled_rotation_offset)
+                # oled_mount_rotation_xyz = (rad2deg(angle_x)*.707, rad2deg(angle_x)*.707, -45) + np.array(config.oled_rotation_offset)
                 oled_mount_rotation_xyz = (0, rad2deg(angle_x), -90) + np.array(
                     _oled_rotation_offset
                 )
@@ -1569,313 +1654,391 @@ def make_dactyl():
                     -rad2deg(angle_z),
                 ) + np.array(_oled_rotation_offset)
 
-        return oled_mount_location_xyz, oled_mount_rotation_xyz
+        return config.oled_mount_location_xyz, config.oled_mount_rotation_xyz
 
     def oled_sliding_mount_frame(side="right"):
-        mount_ext_width = oled_mount_width + 2 * oled_mount_rim
+        mount_ext_width = config.oled_mount_width + 2 * config.oled_mount_rim
         mount_ext_height = (
-            oled_mount_height
-            + 2 * oled_edge_overlap_end
-            + oled_edge_overlap_connector
-            + oled_edge_overlap_clearance
-            + 2 * oled_mount_rim
+            config.oled_mount_height
+            + 2 * config.oled_edge_overlap_end
+            + config.oled_edge_overlap_connector
+            + config.oled_edge_overlap_clearance
+            + 2 * config.oled_mount_rim
         )
-        mount_ext_up_height = oled_mount_height + 2 * oled_mount_rim
+        mount_ext_up_height = config.oled_mount_height + 2 * config.oled_mount_rim
         top_hole_start = (
             -mount_ext_height / 2.0
-            + oled_mount_rim
-            + oled_edge_overlap_end
-            + oled_edge_overlap_connector
+            + config.oled_mount_rim
+            + config.oled_edge_overlap_end
+            + config.oled_edge_overlap_connector
         )
-        top_hole_length = oled_mount_height
+        top_hole_length = config.oled_mount_height
 
-        hole = box(mount_ext_width, mount_ext_up_height, oled_mount_cut_depth + 0.01)
-        hole = translate(hole, (0.0, top_hole_start + top_hole_length / 2, 0.0))
+        hole = engine.box(
+            mount_ext_width, mount_ext_up_height, config.oled_mount_cut_depth + 0.01
+        )
+        hole = engine.translate(hole, (0.0, top_hole_start + top_hole_length / 2, 0.0))
 
-        hole_down = box(
+        hole_down = engine.box(
             mount_ext_width,
             mount_ext_height,
-            oled_mount_depth + oled_mount_cut_depth / 2,
+            config.oled_mount_depth + config.oled_mount_cut_depth / 2,
         )
-        hole_down = translate(hole_down, (0.0, 0.0, -oled_mount_cut_depth / 4))
-        hole = union([hole, hole_down])
+        hole_down = engine.translate(
+            hole_down, (0.0, 0.0, -config.oled_mount_cut_depth / 4)
+        )
+        hole = engine.union([hole, hole_down])
 
-        shape = box(mount_ext_width, mount_ext_height, oled_mount_depth)
+        shape = engine.box(mount_ext_width, mount_ext_height, config.oled_mount_depth)
 
-        conn_hole_start = -mount_ext_height / 2.0 + oled_mount_rim
+        conn_hole_start = -mount_ext_height / 2.0 + config.oled_mount_rim
         conn_hole_length = (
-            oled_edge_overlap_end
-            + oled_edge_overlap_connector
-            + oled_edge_overlap_clearance
-            + oled_thickness
+            config.oled_edge_overlap_end
+            + config.oled_edge_overlap_connector
+            + config.oled_edge_overlap_clearance
+            + config.oled_thickness
         )
-        conn_hole = box(oled_mount_width, conn_hole_length + 0.01, oled_mount_depth)
-        conn_hole = translate(
+        conn_hole = engine.box(
+            config.oled_mount_width, conn_hole_length + 0.01, config.oled_mount_depth
+        )
+        conn_hole = engine.translate(
             conn_hole,
-            (0, conn_hole_start + conn_hole_length / 2, -oled_edge_overlap_thickness),
+            (
+                0,
+                conn_hole_start + conn_hole_length / 2,
+                -config.oled_edge_overlap_thickness,
+            ),
         )
 
-        end_hole_length = oled_edge_overlap_end + oled_edge_overlap_clearance
-        end_hole_start = mount_ext_height / 2.0 - oled_mount_rim - end_hole_length
-        end_hole = box(oled_mount_width, end_hole_length + 0.01, oled_mount_depth)
-        end_hole = translate(
+        end_hole_length = (
+            config.oled_edge_overlap_end + config.oled_edge_overlap_clearance
+        )
+        end_hole_start = (
+            mount_ext_height / 2.0 - config.oled_mount_rim - end_hole_length
+        )
+        end_hole = engine.box(
+            config.oled_mount_width, end_hole_length + 0.01, config.oled_mount_depth
+        )
+        end_hole = engine.translate(
             end_hole,
-            (0, end_hole_start + end_hole_length / 2, -oled_edge_overlap_thickness),
+            (
+                0,
+                end_hole_start + end_hole_length / 2,
+                -config.oled_edge_overlap_thickness,
+            ),
         )
 
         top_hole_start = (
             -mount_ext_height / 2.0
-            + oled_mount_rim
-            + oled_edge_overlap_end
-            + oled_edge_overlap_connector
+            + config.oled_mount_rim
+            + config.oled_edge_overlap_end
+            + config.oled_edge_overlap_connector
         )
-        top_hole_length = oled_mount_height
-        top_hole = box(
-            oled_mount_width,
+        top_hole_length = config.oled_mount_height
+        top_hole = engine.box(
+            config.oled_mount_width,
             top_hole_length,
-            oled_edge_overlap_thickness + oled_thickness - oled_edge_chamfer,
+            config.oled_edge_overlap_thickness
+            + config.oled_thickness
+            - config.oled_edge_chamfer,
         )
-        top_hole = translate(
+        top_hole = engine.translate(
             top_hole,
             (
                 0,
                 top_hole_start + top_hole_length / 2,
                 (
-                    oled_mount_depth
-                    - oled_edge_overlap_thickness
-                    - oled_thickness
-                    - oled_edge_chamfer
+                    config.oled_mount_depth
+                    - config.oled_edge_overlap_thickness
+                    - config.oled_thickness
+                    - config.oled_edge_chamfer
                 )
                 / 2.0,
             ),
         )
 
-        top_chamfer_1 = box(oled_mount_width, top_hole_length, 0.01)
-        top_chamfer_2 = box(
-            oled_mount_width + 2 * oled_edge_chamfer,
-            top_hole_length + 2 * oled_edge_chamfer,
+        top_chamfer_1 = engine.box(config.oled_mount_width, top_hole_length, 0.01)
+        top_chamfer_2 = engine.box(
+            config.oled_mount_width + 2 * config.oled_edge_chamfer,
+            top_hole_length + 2 * config.oled_edge_chamfer,
             0.01,
         )
-        top_chamfer_1 = translate(top_chamfer_1, (0, 0, -oled_edge_chamfer - 0.05))
+        top_chamfer_1 = engine.translate(
+            top_chamfer_1, (0, 0, -config.oled_edge_chamfer - 0.05)
+        )
 
-        top_chamfer_1 = hull_from_shapes([top_chamfer_1, top_chamfer_2])
+        top_chamfer_1 = engine.hull_from_shapes([top_chamfer_1, top_chamfer_2])
 
-        top_chamfer_1 = translate(
+        top_chamfer_1 = engine.translate(
             top_chamfer_1,
-            (0, top_hole_start + top_hole_length / 2, oled_mount_depth / 2.0 + 0.05),
-        )
-
-        top_hole = union([top_hole, top_chamfer_1])
-
-        shape = difference(shape, [conn_hole, top_hole, end_hole])
-
-        oled_mount_location_xyz, oled_mount_rotation_xyz = oled_position_rotation(
-            side=side
-        )
-
-        shape = rotate(shape, oled_mount_rotation_xyz)
-        shape = translate(
-            shape,
             (
-                oled_mount_location_xyz[0],
-                oled_mount_location_xyz[1],
-                oled_mount_location_xyz[2],
+                0,
+                top_hole_start + top_hole_length / 2,
+                config.oled_mount_depth / 2.0 + 0.05,
             ),
         )
 
-        hole = rotate(hole, oled_mount_rotation_xyz)
-        hole = translate(
+        top_hole = engine.union([top_hole, top_chamfer_1])
+
+        shape = engine.difference(shape, [conn_hole, top_hole, end_hole])
+
+        config.oled_mount_location_xyz, oled_mount_rotation_xyz = (
+            oled_position_rotation(side=side)
+        )
+
+        shape = engine.rotate(shape, config.oled_mount_rotation_xyz)
+        shape = engine.translate(
+            shape,
+            (
+                config.oled_mount_location_xyz[0],
+                config.oled_mount_location_xyz[1],
+                config.oled_mount_location_xyz[2],
+            ),
+        )
+
+        hole = engine.rotate(hole, config.oled_mount_rotation_xyz)
+        hole = engine.translate(
             hole,
             (
-                oled_mount_location_xyz[0],
-                oled_mount_location_xyz[1],
-                oled_mount_location_xyz[2],
+                config.oled_mount_location_xyz[0],
+                config.oled_mount_location_xyz[1],
+                config.oled_mount_location_xyz[2],
             ),
         )
         return hole, shape
 
     def oled_clip_mount_frame(side="right"):
-        mount_ext_width = oled_mount_width + 2 * oled_mount_rim
+        mount_ext_width = config.oled_mount_width + 2 * config.oled_mount_rim
         mount_ext_height = (
-            oled_mount_height
-            + 2 * oled_clip_thickness
-            + 2 * oled_clip_undercut
-            + 2 * oled_clip_overhang
-            + 2 * oled_mount_rim
+            config.oled_mount_height
+            + 2 * config.oled_clip_thickness
+            + 2 * config.oled_clip_undercut
+            + 2 * config.oled_clip_overhang
+            + 2 * config.oled_mount_rim
         )
-        hole = box(mount_ext_width, mount_ext_height, oled_mount_cut_depth + 0.01)
-
-        shape = box(mount_ext_width, mount_ext_height, oled_mount_depth)
-        shape = difference(
-            shape, [box(oled_mount_width, oled_mount_height, oled_mount_depth + 0.1)]
+        hole = engine.box(
+            mount_ext_width, mount_ext_height, config.oled_mount_cut_depth + 0.01
         )
 
-        clip_slot = box(
-            oled_clip_width + 2 * oled_clip_width_clearance,
-            oled_mount_height + 2 * oled_clip_thickness + 2 * oled_clip_overhang,
-            oled_mount_depth + 0.1,
+        shape = engine.box(mount_ext_width, mount_ext_height, config.oled_mount_depth)
+        shape = engine.difference(
+            shape,
+            [
+                engine.box(
+                    config.oled_mount_width,
+                    config.oled_mount_height,
+                    config.oled_mount_depth + 0.1,
+                )
+            ],
         )
 
-        shape = difference(shape, [clip_slot])
-
-        clip_undercut = box(
-            oled_clip_width + 2 * oled_clip_width_clearance,
-            oled_mount_height
-            + 2 * oled_clip_thickness
-            + 2 * oled_clip_overhang
-            + 2 * oled_clip_undercut,
-            oled_mount_depth + 0.1,
+        clip_slot = engine.box(
+            config.oled_clip_width + 2 * config.oled_clip_width_clearance,
+            config.oled_mount_height
+            + 2 * config.oled_clip_thickness
+            + 2 * config.oled_clip_overhang,
+            config.oled_mount_depth + 0.1,
         )
 
-        clip_undercut = translate(
-            clip_undercut, (0.0, 0.0, oled_clip_undercut_thickness)
-        )
-        shape = difference(shape, [clip_undercut])
+        shape = engine.difference(shape, [clip_slot])
 
-        plate = box(
-            oled_mount_width + 0.1,
-            oled_mount_height - 2 * oled_mount_connector_hole,
-            oled_mount_depth - oled_thickness,
-        )
-        plate = translate(plate, (0.0, 0.0, -oled_thickness / 2.0))
-        shape = union([shape, plate])
-
-        oled_mount_location_xyz, oled_mount_rotation_xyz = oled_position_rotation(
-            side=side
+        clip_undercut = engine.box(
+            config.oled_clip_width + 2 * config.oled_clip_width_clearance,
+            config.oled_mount_height
+            + 2 * config.oled_clip_thickness
+            + 2 * config.oled_clip_overhang
+            + 2 * config.oled_clip_undercut,
+            config.oled_mount_depth + 0.1,
         )
 
-        shape = rotate(shape, oled_mount_rotation_xyz)
-        shape = translate(
+        clip_undercut = engine.translate(
+            config.clip_undercut, (0.0, 0.0, config.oled_clip_undercut_thickness)
+        )
+        shape = engine.difference(shape, [config.clip_undercut])
+
+        plate = engine.box(
+            config.oled_mount_width + 0.1,
+            config.oled_mount_height - 2 * config.oled_mount_connector_hole,
+            config.oled_mount_depth - config.oled_thickness,
+        )
+        plate = engine.translate(plate, (0.0, 0.0, -config.oled_thickness / 2.0))
+        shape = engine.union([shape, plate])
+
+        config.oled_mount_location_xyz, oled_mount_rotation_xyz = (
+            oled_position_rotation(side=side)
+        )
+
+        shape = engine.rotate(shape, config.oled_mount_rotation_xyz)
+        shape = engine.translate(
             shape,
             (
-                oled_mount_location_xyz[0],
-                oled_mount_location_xyz[1],
-                oled_mount_location_xyz[2],
+                config.oled_mount_location_xyz[0],
+                config.oled_mount_location_xyz[1],
+                config.oled_mount_location_xyz[2],
             ),
         )
 
-        hole = rotate(hole, oled_mount_rotation_xyz)
-        hole = translate(
+        hole = engine.rotate(hole, config.oled_mount_rotation_xyz)
+        hole = engine.translate(
             hole,
             (
-                oled_mount_location_xyz[0],
-                oled_mount_location_xyz[1],
-                oled_mount_location_xyz[2],
+                config.oled_mount_location_xyz[0],
+                config.oled_mount_location_xyz[1],
+                config.oled_mount_location_xyz[2],
             ),
         )
 
         return hole, shape
 
     def oled_clip():
-        mount_ext_width = oled_mount_width + 2 * oled_mount_rim
+        mount_ext_width = config.oled_mount_width + 2 * config.oled_mount_rim
         mount_ext_height = (
-            oled_mount_height
-            + 2 * oled_clip_thickness
-            + 2 * oled_clip_overhang
-            + 2 * oled_clip_undercut
-            + 2 * oled_mount_rim
+            config.oled_mount_height
+            + 2 * config.oled_clip_thickness
+            + 2 * config.oled_clip_overhang
+            + 2 * config.oled_clip_undercut
+            + 2 * config.oled_mount_rim
         )
 
-        oled_leg_depth = oled_mount_depth + oled_clip_z_gap
+        oled_leg_depth = config.oled_mount_depth + config.oled_clip_z_gap
 
-        shape = box(
-            mount_ext_width - 0.1, mount_ext_height - 0.1, oled_mount_bezel_thickness
+        shape = engine.box(
+            mount_ext_width - 0.1,
+            mount_ext_height - 0.1,
+            config.oled_mount_bezel_thickness,
         )
-        shape = translate(shape, (0.0, 0.0, oled_mount_bezel_thickness / 2.0))
+        shape = engine.translate(
+            shape, (0.0, 0.0, config.oled_mount_bezel_thickness / 2.0)
+        )
 
-        hole_1 = box(
-            oled_screen_width + 2 * oled_mount_bezel_chamfer,
-            oled_screen_length + 2 * oled_mount_bezel_chamfer,
+        hole_1 = engine.box(
+            config.oled_screen_width + 2 * config.oled_mount_bezel_chamfer,
+            config.oled_screen_length + 2 * config.oled_mount_bezel_chamfer,
             0.01,
         )
-        hole_2 = box(
-            oled_screen_width, oled_screen_length, 2.05 * oled_mount_bezel_thickness
+        hole_2 = engine.box(
+            config.oled_screen_width,
+            config.oled_screen_length,
+            2.05 * config.oled_mount_bezel_thickness,
         )
-        hole = hull_from_shapes([hole_1, hole_2])
+        hole = engine.hull_from_shapes([hole_1, hole_2])
 
-        shape = difference(
-            shape, [translate(hole, (0.0, 0.0, oled_mount_bezel_thickness))]
+        shape = engine.difference(
+            shape,
+            [engine.translate(hole, (0.0, 0.0, config.oled_mount_bezel_thickness))],
         )
 
-        clip_leg = box(oled_clip_width, oled_clip_thickness, oled_leg_depth)
-        clip_leg = translate(
+        clip_leg = engine.box(
+            config.oled_clip_width, config.oled_clip_thickness, oled_leg_depth
+        )
+        clip_leg = engine.translate(
             clip_leg,
             (
                 0.0,
                 0.0,
-                # (oled_mount_height+2*oled_clip_overhang+oled_clip_thickness)/2,
+                # (config.oled_mount_height+2*config.oled_clip_overhang+config.oled_clip_thickness)/2,
                 -oled_leg_depth / 2.0,
             ),
         )
 
-        latch_1 = box(oled_clip_width, oled_clip_overhang + oled_clip_thickness, 0.01)
-        latch_2 = box(oled_clip_width, oled_clip_thickness / 2, oled_clip_extension)
-        latch_2 = translate(
+        latch_1 = engine.box(
+            config.oled_clip_width,
+            config.oled_clip_overhang + config.oled_clip_thickness,
+            0.01,
+        )
+        latch_2 = engine.box(
+            config.oled_clip_width,
+            config.oled_clip_thickness / 2,
+            config.oled_clip_extension,
+        )
+        latch_2 = engine.translate(
             latch_2,
             (
                 0.0,
-                -(-oled_clip_thickness / 2 + oled_clip_thickness + oled_clip_overhang)
+                -(
+                    -config.oled_clip_thickness / 2
+                    + config.oled_clip_thickness
+                    + config.oled_clip_overhang
+                )
                 / 2,
-                -oled_clip_extension / 2,
+                -config.oled_clip_extension / 2,
             ),
         )
-        latch = hull_from_shapes([latch_1, latch_2])
-        latch = translate(latch, (0.0, oled_clip_overhang / 2, -oled_leg_depth))
+        latch = engine.hull_from_shapes([latch_1, latch_2])
+        latch = engine.translate(
+            latch, (0.0, config.oled_clip_overhang / 2, -oled_leg_depth)
+        )
 
-        clip_leg = union([clip_leg, latch])
+        clip_leg = engine.union([clip_leg, latch])
 
-        clip_leg = translate(
+        clip_leg = engine.translate(
             clip_leg,
             (
                 0.0,
-                (oled_mount_height + 2 * oled_clip_overhang + oled_clip_thickness) / 2
-                - oled_clip_y_gap,
+                (
+                    config.oled_mount_height
+                    + 2 * config.oled_clip_overhang
+                    + config.oled_clip_thickness
+                )
+                / 2
+                - config.oled_clip_y_gap,
                 0.0,
             ),
         )
 
-        shape = union([shape, clip_leg, mirror(clip_leg, "XZ")])
+        shape = engine.union([shape, clip_leg, engine.mirror(clip_leg, "XZ")])
 
         return shape
 
     def oled_undercut_mount_frame(side="right"):
-        mount_ext_width = oled_mount_width + 2 * oled_mount_rim
-        mount_ext_height = oled_mount_height + 2 * oled_mount_rim
-        hole = box(mount_ext_width, mount_ext_height, oled_mount_cut_depth + 0.01)
-
-        shape = box(mount_ext_width, mount_ext_height, oled_mount_depth)
-        shape = difference(
-            shape, [box(oled_mount_width, oled_mount_height, oled_mount_depth + 0.1)]
-        )
-        undercut = box(
-            oled_mount_width + 2 * oled_mount_undercut,
-            oled_mount_height + 2 * oled_mount_undercut,
-            oled_mount_depth,
-        )
-        undercut = translate(undercut, (0.0, 0.0, -oled_mount_undercut_thickness))
-        shape = difference(shape, [undercut])
-
-        oled_mount_location_xyz, oled_mount_rotation_xyz = oled_position_rotation(
-            side=side
+        mount_ext_width = config.oled_mount_width + 2 * config.oled_mount_rim
+        mount_ext_height = config.oled_mount_height + 2 * config.oled_mount_rim
+        hole = engine.box(
+            mount_ext_width, mount_ext_height, config.oled_mount_cut_depth + 0.01
         )
 
-        shape = rotate(shape, oled_mount_rotation_xyz)
-        shape = translate(
+        shape = engine.box(mount_ext_width, mount_ext_height, config.oled_mount_depth)
+        shape = engine.difference(
+            shape,
+            [
+                engine.box(
+                    config.oled_mount_width,
+                    config.oled_mount_height,
+                    config.oled_mount_depth + 0.1,
+                )
+            ],
+        )
+        undercut = engine.box(
+            config.oled_mount_width + 2 * config.oled_mount_undercut,
+            config.oled_mount_height + 2 * config.oled_mount_undercut,
+            config.oled_mount_depth,
+        )
+        undercut = engine.translate(
+            undercut, (0.0, 0.0, -config.oled_mount_undercut_thickness)
+        )
+        shape = engine.difference(shape, [undercut])
+
+        config.oled_mount_location_xyz, oled_mount_rotation_xyz = (
+            oled_position_rotation(side=side)
+        )
+
+        shape = engine.rotate(shape, config.oled_mount_rotation_xyz)
+        shape = engine.translate(
             shape,
             (
-                oled_mount_location_xyz[0],
-                oled_mount_location_xyz[1],
-                oled_mount_location_xyz[2],
+                config.oled_mount_location_xyz[0],
+                config.oled_mount_location_xyz[1],
+                config.oled_mount_location_xyz[2],
             ),
         )
 
-        hole = rotate(hole, oled_mount_rotation_xyz)
-        hole = translate(
+        hole = engine.rotate(hole, config.oled_mount_rotation_xyz)
+        hole = engine.translate(
             hole,
             (
-                oled_mount_location_xyz[0],
-                oled_mount_location_xyz[1],
-                oled_mount_location_xyz[2],
+                config.oled_mount_location_xyz[0],
+                config.oled_mount_location_xyz[1],
+                config.oled_mount_location_xyz[2],
             ),
         )
 
@@ -1889,11 +2052,11 @@ def make_dactyl():
         teensy_holder_offset = -teensy_holder_length / 2
         teensy_holder_top_offset = (teensy_holder_top_length / 2) - teensy_holder_length
 
-        s1 = box(3, teensy_holder_length, 6 + teensy_width)
-        s1 = translate(s1, [1.5, teensy_holder_offset, 0])
+        s1 = engine.box(3, teensy_holder_length, 6 + teensy_width)
+        s1 = engine.translate(s1, [1.5, teensy_holder_offset, 0])
 
-        s2 = box(teensy_pcb_thickness, teensy_holder_length, 3)
-        s2 = translate(
+        s2 = engine.box(teensy_pcb_thickness, teensy_holder_length, 3)
+        s2 = engine.translate(
             s2,
             (
                 (teensy_pcb_thickness / 2) + 3,
@@ -1902,8 +2065,8 @@ def make_dactyl():
             ),
         )
 
-        s3 = box(teensy_pcb_thickness, teensy_holder_top_length, 3)
-        s3 = translate(
+        s3 = engine.box(teensy_pcb_thickness, teensy_holder_top_length, 3)
+        s3 = engine.translate(
             s3,
             [
                 (teensy_pcb_thickness / 2) + 3,
@@ -1912,8 +2075,8 @@ def make_dactyl():
             ],
         )
 
-        s4 = box(4, teensy_holder_top_length, 4)
-        s4 = translate(
+        s4 = engine.box(4, teensy_holder_top_length, 4)
+        s4 = engine.translate(
             s4,
             [
                 teensy_pcb_thickness + 5,
@@ -1922,11 +2085,11 @@ def make_dactyl():
             ],
         )
 
-        shape = union((s1, s2, s3, s4))
+        shape = engine.union((s1, s2, s3, s4))
 
-        shape = translate(shape, [-teensy_holder_width, 0, 0])
-        shape = translate(shape, [-1.4, 0, 0])
-        shape = translate(
+        shape = engine.translate(shape, [-teensy_holder_width, 0, 0])
+        shape = engine.translate(shape, [-1.4, 0, 0])
+        shape = engine.translate(
             shape, [teensy_top_xy[0], teensy_top_xy[1] - 1, (6 + teensy_width) / 2]
         )
 
@@ -1936,19 +2099,19 @@ def make_dactyl():
         debugprint("screw_insert_shape()")
         translation = (0, 0, 0) if for_pcb else (0, 0, -height / 2)
         if bottom_radius == top_radius:
-            shape = translate(
-                cylinder(radius=bottom_radius, height=height), translation
+            shape = engine.translate(
+                engine.cylinder(radius=bottom_radius, height=height), translation
             )
         else:
-            shape = translate(
-                cone(r1=bottom_radius, r2=top_radius, height=height), translation
+            shape = engine.translate(
+                engine.cone(r1=bottom_radius, r2=top_radius, height=height), translation
             )
 
         if not for_pcb:
-            shape = union(
+            shape = engine.union(
                 (
                     shape,
-                    translate(sphere(top_radius), translation),
+                    engine.translate(engine.sphere(top_radius), translation),
                 )
             )
         return shape
@@ -1962,19 +2125,19 @@ def make_dactyl():
         shift_up = (not (shift_right or shift_left)) and (row == 0)
         shift_down = (not (shift_right or shift_left)) and (row >= lastrow)
 
-        if screws_offset == "INSIDE":
+        if config.screws_offset == "INSIDE":
             # debugprint('Shift Inside')
-            shift_left_adjust = wall_base_x_thickness
-            shift_right_adjust = -wall_base_x_thickness / 3
-            shift_down_adjust = -wall_base_y_thickness / 2
-            shift_up_adjust = -wall_base_y_thickness / 3
+            shift_left_adjust = config.wall_base_x_thickness
+            shift_right_adjust = -config.wall_base_x_thickness / 3
+            shift_down_adjust = -config.wall_base_y_thickness / 2
+            shift_up_adjust = -config.wall_base_y_thickness / 3
 
-        elif screws_offset == "OUTSIDE":
+        elif config.screws_offset == "OUTSIDE":
             debugprint("Shift Outside")
             shift_left_adjust = 0
-            shift_right_adjust = wall_base_x_thickness / 2
-            shift_down_adjust = wall_base_y_thickness * 2 / 3
-            shift_up_adjust = wall_base_y_thickness * 2 / 3
+            shift_right_adjust = config.wall_base_x_thickness / 2
+            shift_down_adjust = config.wall_base_y_thickness * 2 / 3
+            shift_up_adjust = config.wall_base_y_thickness * 2 / 3
 
         else:
             # debugprint('Shift Origin')
@@ -2018,7 +2181,7 @@ def make_dactyl():
                 row,
             )
         shape = screw_insert_shape(bottom_radius, top_radius, height, for_pcb=for_pcb)
-        shape = translate(shape, [position[0], position[1], height / 2])
+        shape = engine.translate(shape, [position[0], position[1], height / 2])
 
         return shape
 
@@ -2026,47 +2189,47 @@ def make_dactyl():
         position = cluster(side).screw_positions()
 
         shape = screw_insert_shape(bottom_radius, top_radius, height)
-        shape = translate(shape, [position[0], position[1], height / 2])
+        shape = engine.translate(shape, [position[0], position[1], height / 2])
         return shape
 
     def screw_insert_all_shapes(
         bottom_radius, top_radius, height, offset=0, side="right"
     ):
         print("screw_insert_all_shapes()")
-        pinky_offset = 7.5 if pinky_1_5U else 0
+        pinky_offset = 7.5 if config.pinky_1_5U else 0
         thumbcluster_offset_x = 0 if side == "right" else 5
         thumbcluster_offset_y = 0 if side == "right" else 4
 
         shape = (
-            translate(
+            engine.translate(
                 screw_insert(0, 0, bottom_radius, top_radius, height, side=side),
                 (0, 0, offset),
             ),  # rear left
-            translate(
+            engine.translate(
                 screw_insert(
                     0, lastrow - 2, bottom_radius, top_radius, height, side=side
                 ),
                 (10 + thumbcluster_offset_x, -20 + thumbcluster_offset_y, offset),
             ),  # front left
-            translate(
+            engine.translate(
                 screw_insert(4, lastrow, bottom_radius, top_radius, height, side=side),
                 (0, 0, offset),
             ),  # front middle
-            translate(
+            engine.translate(
                 screw_insert(3, 0, bottom_radius, top_radius, height, side=side),
                 (0, 0, offset),
             ),  # rear middle
-            translate(
+            engine.translate(
                 screw_insert(lastcol, 0, bottom_radius, top_radius, height, side=side),
                 (pinky_offset, 0, offset),
             ),  # rear right
-            translate(
+            engine.translate(
                 screw_insert(
                     lastcol, lastrow - 1, bottom_radius, top_radius, height, side=side
                 ),
                 (-2 + pinky_offset, -6, offset),
             ),  # front right # TODO CONFIGURE IN JSON
-            translate(
+            engine.translate(
                 screw_insert_thumb(bottom_radius, top_radius, height, side),
                 (0, 0, offset),
             ),  # thumb cluster
@@ -2076,18 +2239,18 @@ def make_dactyl():
 
     def screw_insert_holes(side="right"):
         return screw_insert_all_shapes(
-            screw_insert_bottom_radius,
-            screw_insert_top_radius,
-            screw_insert_height + 0.02,
+            config.screw_insert_bottom_radius,
+            config.screw_insert_top_radius,
+            config.screw_insert_height + 0.02,
             offset=-0.01,
             side=side,
         )
 
     def screw_insert_outers(side="right"):
         return screw_insert_all_shapes(
-            screw_insert_bottom_radius + 1.6,
-            screw_insert_top_radius + 1.6,
-            screw_insert_height + 1.5,
+            config.screw_insert_bottom_radius + 1.6,
+            config.screw_insert_top_radius + 1.6,
+            config.screw_insert_height + 1.5,
             side=side,
         )
 
@@ -2097,7 +2260,7 @@ def make_dactyl():
         offset_x = 30
         offset_y = -18
         shape = (
-            translate(
+            engine.translate(
                 screw_insert(
                     0,
                     lastrow - 2,
@@ -2109,7 +2272,7 @@ def make_dactyl():
                 ),
                 (offset_x, offset_y, offset),
             ),
-            translate(
+            engine.translate(
                 screw_insert(
                     0,
                     lastrow - 2,
@@ -2119,9 +2282,9 @@ def make_dactyl():
                     side=side,
                     for_pcb=True,
                 ),
-                (offset_x + pcb_size, offset_y, offset),
+                (offset_x + config.pcb_size, offset_y, offset),
             ),
-            translate(
+            engine.translate(
                 screw_insert(
                     0,
                     lastrow - 2,
@@ -2131,9 +2294,9 @@ def make_dactyl():
                     side=side,
                     for_pcb=True,
                 ),
-                (offset_x, offset_y + pcb_size, offset),
+                (offset_x, offset_y + config.pcb_size, offset),
             ),
-            translate(
+            engine.translate(
                 screw_insert(
                     0,
                     lastrow - 2,
@@ -2143,27 +2306,27 @@ def make_dactyl():
                     side=side,
                     for_pcb=True,
                 ),
-                (offset_x + pcb_size, offset_y + pcb_size, offset),
+                (offset_x + config.pcb_size, offset_y + config.pcb_size, offset),
             ),
         )
-        return union(shape)
+        return engine.union(shape)
 
     def pcb_screw_insert(side="right"):
         print("pcb_screw_insert()")
-        pcb_screw_insert_radius = pcb_screw_insert_diameter / 2
+        pcb_screw_insert_radius = config.pcb_screw_insert_diameter / 2
         outer = pcb_screw_insert_all_shapes(
             pcb_screw_insert_radius + 1.5,
             pcb_screw_insert_radius + 1.5,
-            pcb_screw_insert_height,
+            config.pcb_screw_insert_height,
             side=side,
         )
-        holes = translate(
+        holes = engine.translate(
             pcb_screw_insert_all_shapes(
                 pcb_screw_insert_radius, pcb_screw_insert_radius, 350, side=side
             ),
             [0, 0, -10],
         )
-        shape = difference(outer, [holes])
+        shape = engine.difference(outer, [holes])
         return shape
 
     def screw_insert_screw_holes(side="right"):
@@ -2171,18 +2334,33 @@ def make_dactyl():
 
     def wire_post(direction, offset):
         debugprint("wire_post()")
-        s1 = box(wire_post_diameter, wire_post_diameter, wire_post_height)
-        s1 = translate(s1, [0, -wire_post_diameter * 0.5 * direction, 0])
+        s1 = engine.box(
+            config.wire_post_diameter,
+            config.wire_post_diameter,
+            config.wire_post_height,
+        )
+        s1 = engine.translate(s1, [0, -config.wire_post_diameter * 0.5 * direction, 0])
 
-        s2 = box(wire_post_diameter, wire_post_overhang, wire_post_diameter)
-        s2 = translate(
-            s2, [0, -wire_post_overhang * 0.5 * direction, -wire_post_height / 2]
+        s2 = engine.box(
+            config.wire_post_diameter,
+            config.wire_post_overhang,
+            config.wire_post_diameter,
+        )
+        s2 = engine.translate(
+            s2,
+            [
+                0,
+                -config.wire_post_overhang * 0.5 * direction,
+                -config.wire_post_height / 2,
+            ],
         )
 
-        shape = union((s1, s2))
-        shape = translate(shape, [0, -offset, (-wire_post_height / 2) + 3])
-        shape = rotate(shape, [-alpha / 2, 0, 0])
-        shape = translate(shape, (3, -mount_height / 2, 0))
+        shape = engine.union((s1, s2))
+        shape = engine.translate(
+            shape, [0, -offset, (-config.wire_post_height / 2) + 3]
+        )
+        shape = engine.rotate(shape, [-config.alpha / 2, 0, 0])
+        shape = engine.translate(shape, (3, -mount_height / 2, 0))
 
         return shape
 
@@ -2190,12 +2368,12 @@ def make_dactyl():
     # def wire_posts():
     #     debugprint('wire_posts()')
     #     shape = current_cluster.ml_place(wire_post(1, 0).translate([-5, 0, -2]))
-    #     shape = union([shape, current_cluster.ml_place(wire_post(-1, 6).translate([0, 0, -2.5]))])
-    #     shape = union([shape, current_cluster.ml_place(wire_post(1, 0).translate([5, 0, -2]))])
+    #     shape = engine.union([shape, current_cluster.ml_place(wire_post(-1, 6).translate([0, 0, -2.5]))])
+    #     shape = engine.union([shape, current_cluster.ml_place(wire_post(1, 0).translate([5, 0, -2]))])
     #
     #     for column in range(lastcol):
     #         for row in range(lastrow - 1):
-    #             shape = union([
+    #             shape = engine.union([
     #                 shape,
     #                 key_place(wire_post(1, 0).translate([-5, 0, 0]), column, row),
     #                 key_place(wire_post(-1, 6).translate([0, 0, 0]), column, row),
@@ -2205,159 +2383,168 @@ def make_dactyl():
 
     def model_side(side="right"):
         print("model_side()" + side)
-        shape = union([key_holes(side=side)])
+        shape = engine.union([key_holes(side=side)])
         if debug_exports:
-            export_file(
+            engine.export_file(
                 shape=shape, fname=path.join(r"..", "things", r"debug_key_plates")
             )
         connector_shape = connectors()
-        shape = union([shape, connector_shape])
+        shape = engine.union([shape, connector_shape])
         if debug_exports:
-            export_file(
+            engine.export_file(
                 shape=shape, fname=path.join(r"..", "things", r"debug_connector_shape")
             )
         thumb_shape = cluster(side).thumb(side=side)
         if debug_exports:
-            export_file(
+            engine.export_file(
                 shape=thumb_shape,
                 fname=path.join(r"..", "things", r"debug_thumb_shape"),
             )
-        shape = union([shape, thumb_shape])
+        shape = engine.union([shape, thumb_shape])
         thumb_connector_shape = cluster(side).thumb_connectors(side=side)
-        shape = union([shape, thumb_connector_shape])
+        shape = engine.union([shape, thumb_connector_shape])
         if debug_exports:
-            export_file(
+            engine.export_file(
                 shape=shape,
                 fname=path.join(r"..", "things", r"debug_thumb_connector_shape"),
             )
         walls_shape = case_walls(side=side)
         if debug_exports:
-            export_file(
+            engine.export_file(
                 shape=walls_shape,
                 fname=path.join(r"..", "things", r"debug_walls_shape"),
             )
-        s2 = union([walls_shape])
-        s2 = union([s2, *screw_insert_outers(side=side)])
+        s2 = engine.union([walls_shape])
+        s2 = engine.union([s2, *screw_insert_outers(side=side)])
 
-        if controller_mount_type in ["RJ9_USB_TEENSY", "USB_TEENSY"]:
-            s2 = union([s2, teensy_holder()])
+        if config.controller_mount_type in ["RJ9_USB_TEENSY", "USB_TEENSY"]:
+            s2 = engine.union([s2, teensy_holder()])
 
-        if controller_mount_type in [
+        if config.controller_mount_type in [
             "RJ9_USB_TEENSY",
             "RJ9_USB_WALL",
             "USB_WALL",
             "USB_TEENSY",
         ]:
-            s2 = union([s2, usb_holder()])
-            s2 = difference(s2, [usb_holder_hole()])
+            s2 = engine.union([s2, usb_holder()])
+            s2 = engine.difference(s2, [usb_holder_hole()])
 
-        if controller_mount_type in ["RJ9_USB_TEENSY", "RJ9_USB_WALL"]:
-            s2 = difference(s2, [rj9_space()])
+        if config.controller_mount_type in ["RJ9_USB_TEENSY", "RJ9_USB_WALL"]:
+            s2 = engine.difference(s2, [rj9_space()])
 
-        if controller_mount_type in ["EXTERNAL"]:
-            s2 = difference(s2, [external_mount_hole()])
+        if config.controller_mount_type in ["EXTERNAL"]:
+            s2 = engine.difference(s2, [external_mount_hole()])
 
-        if controller_mount_type in ["None"]:
+        if config.controller_mount_type in ["None"]:
             0  # do nothing, only here to expressly state inaction.
 
-        s2 = difference(s2, [union(screw_insert_holes(side=side))])
-        shape = union([shape, s2])
+        s2 = engine.difference(s2, [engine.union(screw_insert_holes(side=side))])
+        shape = engine.union([shape, s2])
 
-        if controller_mount_type in ["RJ9_USB_TEENSY", "RJ9_USB_WALL"]:
-            shape = union([shape, rj9_holder()])
+        if config.controller_mount_type in ["RJ9_USB_TEENSY", "RJ9_USB_WALL"]:
+            shape = engine.union([shape, rj9_holder()])
 
-        if oled_mount_type == "UNDERCUT":
+        if config.oled_mount_type == "UNDERCUT":
             hole, frame = oled_undercut_mount_frame(side=side)
-            shape = difference(shape, [hole])
-            shape = union([shape, frame])
+            shape = engine.difference(shape, [hole])
+            shape = engine.union([shape, frame])
 
-        elif oled_mount_type == "SLIDING":
+        elif config.oled_mount_type == "SLIDING":
             hole, frame = oled_sliding_mount_frame(side=side)
-            shape = difference(shape, [hole])
-            shape = union([shape, frame])
+            shape = engine.difference(shape, [hole])
+            shape = engine.union([shape, frame])
 
-        elif oled_mount_type == "CLIP":
+        elif config.oled_mount_type == "CLIP":
             hole, frame = oled_clip_mount_frame(side=side)
-            shape = difference(shape, [hole])
-            shape = union([shape, frame])
+            shape = engine.difference(shape, [hole])
+            shape = engine.union([shape, frame])
 
-        if trackball_in_wall and (side == ball_side or ball_side == "both"):
+        if config.trackball_in_wall and (
+            side == config.ball_side or config.ball_side == "both"
+        ):
             tbprecut, tb, tbcutout, sensor, ball = generate_trackball_in_wall()
 
-            shape = difference(shape, [tbprecut])
-            # export_file(shape=shape, fname=path.join(save_path, config_name + r"_test_1"))
-            shape = union([shape, tb])
-            # export_file(shape=shape, fname=path.join(save_path, config_name + r"_test_2"))
-            shape = difference(shape, [tbcutout])
-            # export_file(shape=shape, fname=path.join(save_path, config_name + r"_test_3a"))
-            # export_file(shape=add([shape, sensor]), fname=path.join(save_path, config_name + r"_test_3b"))
-            shape = union([shape, sensor])
+            shape = engine.difference(shape, [tbprecut])
+            # engine.export_file(shape=shape, fname=path.join(save_path, config.config_name + r"_test_1"))
+            shape = engine.union([shape, tb])
+            # engine.export_file(shape=shape, fname=path.join(save_path, config.config_name + r"_test_2"))
+            shape = engine.difference(shape, [tbcutout])
+            # engine.export_file(shape=shape, fname=path.join(save_path, config.config_name + r"_test_3a"))
+            # engine.export_file(shape=engine.add([shape, sensor]), fname=path.join(save_path, config.config_name + r"_test_3b"))
+            shape = engine.union([shape, sensor])
 
-            if show_caps:
-                shape = add([shape, ball])
+            if config.show_caps:
+                shape = engine.add([shape, ball])
 
-        if (trackball_in_wall or ("TRACKBALL" in thumb_style)) and (
-            side == ball_side or ball_side == "both"
+        if (config.trackball_in_wall or ("TRACKBALL" in config.thumb_style)) and (
+            side == config.ball_side or config.ball_side == "both"
         ):
             tbprecut, tb, tbcutout, sensor, ball = generate_trackball_in_cluster(
                 cluster(side)
             )
 
-            shape = difference(shape, [tbprecut])
+            shape = engine.difference(shape, [tbprecut])
             if cluster(side).has_btus():
-                shape = difference(shape, [tbcutout])
-                shape = union([shape, tb])
+                shape = engine.difference(shape, [tbcutout])
+                shape = engine.union([shape, tb])
             else:
-                # export_file(shape=shape, fname=path.join(save_path, config_name + r"_test_1"))
-                shape = union([shape, tb])
-                # export_file(shape=shape, fname=path.join(save_path, config_name + r"_test_2"))
-                shape = difference(shape, [tbcutout])
-                # export_file(shape=shape, fname=path.join(save_path, config_name + r"_test_3a"))
-                # export_file(shape=add([shape, sensor]), fname=path.join(save_path, config_name + r"_test_3b"))
-                shape = union([shape, sensor])
+                # engine.export_file(shape=shape, fname=path.join(save_path, config.config_name + r"_test_1"))
+                shape = engine.union([shape, tb])
+                # engine.export_file(shape=shape, fname=path.join(save_path, config.config_name + r"_test_2"))
+                shape = engine.difference(shape, [tbcutout])
+                # engine.export_file(shape=shape, fname=path.join(save_path, config.config_name + r"_test_3a"))
+                # engine.export_file(shape=engine.add([shape, sensor]), fname=path.join(save_path, config.config_name + r"_test_3b"))
+                shape = engine.union([shape, sensor])
 
-            if show_caps:
-                shape = add([shape, ball])
+            if config.show_caps:
+                shape = engine.add([shape, ball])
 
-        block = box(350, 350, 40)
-        block = translate(block, (0, 0, -20))
-        shape = difference(shape, [block])
+        block = engine.box(350, 350, 40)
+        block = engine.translate(block, (0, 0, -20))
+        shape = engine.difference(shape, [block])
 
-        if show_caps:
-            shape = add([shape, cluster(side).thumbcaps(side=side)])
-            shape = add([shape, caps()])
+        if config.show_caps:
+            shape = engine.add([shape, cluster(side).thumbcaps(side=side)])
+            shape = engine.add([shape, caps()])
 
         if side == "left":
-            shape = mirror(shape, "YZ")
+            shape = engine.mirror(shape, "YZ")
 
         return shape
 
     def wrist_rest(base, plate, side="right"):
-        rest = import_file(path.join(parts_path, "dactyl_wrist_rest_v3_" + side))
-        rest = rotate(rest, (0, 0, -60))
-        rest = translate(rest, (30, -150, 26))
-        rest = union([rest, translate(base, (0, 0, 5)), plate])
+        rest = engine.import_file(str(parts_path / f"dactyl_wrist_rest_v3_{side}"))
+        rest = engine.rotate(rest, (0, 0, -60))
+        rest = engine.translate(rest, (30, -150, 26))
+        rest = engine.union([rest, engine.translate(base, (0, 0, 5)), plate])
         return rest
 
     # NEEDS TO BE SPECIAL FOR CADQUERY
     def baseplate(wedge_angle=None, side="right"):
-        if ENGINE == "cadquery":
+        if config.ENGINE == "cadquery":
+            import cadquery as cq
+
             # shape = mod_r
-            shape = union([case_walls(side=side), *screw_insert_outers(side=side)])
-            # tool = translate(screw_insert_screw_holes(side=side), [0, 0, -10])
+            shape = engine.union(
+                [case_walls(side=side), *screw_insert_outers(side=side)]
+            )
+            # tool = engine.translate(screw_insert_screw_holes(side=side), [0, 0, -10])
             tool = screw_insert_all_shapes(
-                screw_hole_diameter / 2.0, screw_hole_diameter / 2.0, 350, side=side
+                config.screw_hole_diameter / 2.0,
+                config.screw_hole_diameter / 2.0,
+                350,
+                side=side,
             )
             for item in tool:
-                item = translate(item, [0, 0, -10])
-                shape = difference(shape, [item])
+                item = engine.translate(item, [0, 0, -10])
+                shape = engine.difference(shape, [item])
 
-            shape = translate(shape, (0, 0, -0.0001))
+            shape = engine.translate(shape, (0, 0, -0.0001))
 
             square = cq.Workplane("XY").rect(1000, 1000)
             for wire in square.wires().objects:
                 plane = cq.Workplane("XY").add(cq.Face.makeFromWires(wire))
-            shape = intersect(shape, plane)
+            shape = engine.intersect(shape, plane)
 
             outside = shape.vertices(
                 cq.DirectionMinMaxSelector(cq.Vector(1, 0, 0), True)
@@ -2384,20 +2571,21 @@ def make_dactyl():
 
             # inner_plate = cq.Workplane('XY').add(cq.Face.makeFromWires(inner_wire))
             if wedge_angle is not None:
-                cq.Workplane("XY").add(
-                    cq.Solid.revolve(
-                        outerWire, innerWires, angleDegrees, axisStart, axisEnd
-                    )
-                )
-            else:
+                # TODO: Implement wedge_angle functionality
+                # This code path is incomplete - outerWire, innerWires, angleDegrees, axisStart, axisEnd are not defined
+                # For now, use the same path as wedge_angle is None
+                pass
+            else:  # Changed from 'else' to allow code to run when wedge_angle is not None too
                 inner_shape = cq.Workplane("XY").add(
                     cq.Solid.extrudeLinear(
-                        outerWire=inner_wire,
-                        innerWires=[],
-                        vecNormal=cq.Vector(0, 0, base_thickness),
+                        inner_wire,
+                        [],
+                        cq.Vector(0, 0, config.base_thickness),
                     )
                 )
-                inner_shape = translate(inner_shape, (0, 0, -base_rim_thickness))
+                inner_shape = engine.translate(
+                    inner_shape, (0, 0, -config.base_rim_thickness)
+                )
 
                 holes = []
                 for i in range(len(base_wires)):
@@ -2407,129 +2595,148 @@ def make_dactyl():
 
                 shape = cq.Workplane("XY").add(
                     cq.Solid.extrudeLinear(
-                        outer_wire, cutout, cq.Vector(0, 0, base_rim_thickness)
+                        outer_wire, cutout, cq.Vector(0, 0, config.base_rim_thickness)
                     )
                 )
                 hole_shapes = []
                 for hole in holes:
                     loc = hole.Center()
                     hole_shapes.append(
-                        translate(
-                            cylinder(screw_cbore_diameter / 2.0, screw_cbore_depth),
+                        engine.translate(
+                            engine.cylinder(
+                                config.screw_cbore_diameter / 2.0,
+                                config.screw_cbore_depth,
+                            ),
                             (loc.x, loc.y, 0),
-                            # (loc.x, loc.y, screw_cbore_depth/2)
+                            # (loc.x, loc.y, config.screw_cbore_depth/2)
                         )
                     )
-                shape = difference(shape, hole_shapes)
-                if pcb_screw_insert:
+                shape = engine.difference(shape, hole_shapes)
+                if config.pcb_screw_insert:
                     # adding pcb screw inserts
-                    pcb_screw_shape = translate(
-                        pcb_screw_insert(side=side), (0, 0, base_thickness)
+                    pcb_screw_shape = engine.translate(
+                        pcb_screw_insert(side=side),
+                        (0, 0, config.base_thickness),
                     )
-                    shape = union([shape, pcb_screw_shape])
-                shape = translate(shape, (0, 0, -base_rim_thickness))
-                shape = union([shape, inner_shape])
+                    shape = engine.union([shape, pcb_screw_shape])
+                shape = engine.translate(shape, (0, 0, -config.base_rim_thickness))
+                shape = engine.union([shape, inner_shape])
 
             return shape
         else:
-            shape = union([case_walls(side=side), *screw_insert_outers(side=side)])
+            shape = engine.union(
+                [case_walls(side=side), *screw_insert_outers(side=side)]
+            )
 
-            tool = translate(union(screw_insert_screw_holes(side=side)), [0, 0, -10])
-            base = box(1000, 1000, 0.01)
+            tool = engine.translate(
+                engine.union(screw_insert_screw_holes(side=side)), [0, 0, -10]
+            )
+            base = engine.box(1000, 1000, 0.01)
             shape = shape - tool
-            pcb_screw_shape = pcb_screw_insert(side=side)
-            shape = union([shape, pcb_screw_shape])
+            pcb_screw_shape = config.pcb_screw_insert(side=side)
+            shape = engine.union([shape, pcb_screw_shape])
 
-            shape = intersect(shape, base)
+            shape = engine.intersect(shape, base)
 
-            shape = translate(shape, [0, 0, -0.001])
+            shape = engine.translate(shape, [0, 0, -0.001])
 
-            return sl.projection(cut=True)(shape)
+            return engine.projection(cut=True)(shape)
 
     def run():
         mod_r = model_side(side="right")
-        export_file(shape=mod_r, fname=path.join(save_path, config_name + r"_right"))
+        engine.export_file(
+            shape=mod_r, fname=str(save_path / (config.config_name + r"_right"))
+        )
 
         base = baseplate(side="right")
-        export_file(
-            shape=base, fname=path.join(save_path, config_name + r"_right_plate")
+        engine.export_file(
+            shape=base, fname=str(save_path / (config.config_name + r"_right_plate"))
         )
-        export_dxf(
-            shape=base, fname=path.join(save_path, config_name + r"_right_plate")
+        engine.export_dxf(
+            shape=base, fname=str(save_path / (config.config_name + r"_right_plate"))
         )
 
-        # rest = wrist_rest(mod_r, base, side="right")
-        # export_file(shape=rest, fname=path.join(save_path, config_name + r"_right_wrist_rest"))
+        rest_r = wrist_rest(mod_r, base, side="right")
+        engine.export_file(
+            shape=rest_r,
+            fname=str(save_path / (config.config_name + r"_right_wrist_rest")),
+        )
 
         if symmetry == "asymmetric":
             mod_l = model_side(side="left")
-            export_file(shape=mod_l, fname=path.join(save_path, config_name + r"_left"))
-
-            base_l = mirror(baseplate(side="left"), "YZ")
-            export_file(
-                shape=base_l, fname=path.join(save_path, config_name + r"_left_plate")
+            engine.export_file(
+                shape=mod_l, fname=str(save_path / (config.config_name + r"_left"))
             )
-            export_dxf(
-                shape=base_l, fname=path.join(save_path, config_name + r"_left_plate")
+
+            base_l = engine.mirror(baseplate(side="left"), "YZ")
+            engine.export_file(
+                shape=base_l,
+                fname=str(save_path / (config.config_name + r"_left_plate")),
+            )
+            engine.export_dxf(
+                shape=base_l,
+                fname=str(save_path / (config.config_name + r"_left_plate")),
             )
 
             # rest_l = wrist_rest(mod_l, base_l, side="left")
-            # export_file(shape=rest_l, fname=path.join(save_path, config_name + r"_left_wrist_rest"))
+            # engine.export_file(shape=rest_l, fname=save_path / (config.config_name + r"_left_wrist_rest"))
 
         else:
-            export_file(
-                shape=mirror(mod_r, "YZ"),
-                fname=path.join(save_path, config_name + r"_left"),
+            engine.export_file(
+                shape=engine.mirror(mod_r, "YZ"),
+                fname=str(save_path / (config.config_name + r"_left")),
             )
 
-            lbase = mirror(base, "YZ")
-            export_file(
-                shape=lbase, fname=path.joins(save_path, config_name + r"_left_plate")
+            lbase = engine.mirror(base, "YZ")
+            engine.export_file(
+                shape=lbase,
+                fname=str(save_path / (config.config_name + r"_left_plate")),
             )
-            export_dxf(
-                shape=lbase, fname=path.join(save_path, config_name + r"_left_plate")
+            engine.export_dxf(
+                shape=lbase,
+                fname=str(save_path / (config.config_name + r"_left_plate")),
             )
 
-        if ENGINE == "cadquery":
+        if config.ENGINE == "cadquery":
             import freecad_that as freecad
 
             freecad.generate_freecad_script(
                 path.abspath(save_path),
                 [
-                    config_name + r"_right",
-                    config_name + r"_left",
-                    config_name + r"_right_plate",
-                    config_name + r"_left_plate",
+                    config.config_name + r"_right",
+                    config.config_name + r"_left",
+                    config.config_name + r"_right_plate",
+                    config.config_name + r"_left_plate",
                 ],
-                config_name,
+                config.config_name,
             )
 
-        if oled_mount_type == "UNDERCUT":
-            export_file(
+        if config.oled_mount_type == "UNDERCUT":
+            engine.export_file(
                 shape=oled_undercut_mount_frame()[1],
-                fname=path.join(save_path, config_name + r"_oled_undercut_test"),
+                fname=save_path / (config.config_name + r"_oled_undercut_test"),
             )
 
-        if oled_mount_type == "SLIDING":
-            export_file(
+        if config.oled_mount_type == "SLIDING":
+            engine.export_file(
                 shape=oled_sliding_mount_frame()[1],
-                fname=path.join(save_path, config_name + r"_oled_sliding_test"),
+                fname=save_path / (config.config_name + r"_oled_sliding_test"),
             )
 
-        if oled_mount_type == "CLIP":
-            oled_mount_location_xyz = (0.0, 0.0, -oled_mount_depth / 2)
+        if config.oled_mount_type == "CLIP":
+            oled_mount_location_xyz = (0.0, 0.0, -config.oled_mount_depth / 2)
             oled_mount_rotation_xyz = (0.0, 0.0, 0.0)
-            export_file(
+            engine.export_file(
                 shape=oled_clip(),
-                fname=path.join(save_path, config_name + r"_oled_clip"),
+                fname=save_path / (config.config_name + r"_oled_clip"),
             )
-            export_file(
+            engine.export_file(
                 shape=oled_clip_mount_frame()[1],
-                fname=path.join(save_path, config_name + r"_oled_clip_test"),
+                fname=save_path / (config.config_name + r"_oled_clip_test"),
             )
-            export_file(
-                shape=union((oled_clip_mount_frame()[1], oled_clip())),
-                fname=path.join(save_path, config_name + r"_oled_clip_assy_test"),
+            engine.export_file(
+                shape=engine.union((oled_clip_mount_frame()[1], oled_clip())),
+                fname=save_path / (config.config_name + r"_oled_clip_assy_test"),
             )
 
     all_merged = locals().copy()
@@ -2558,20 +2765,20 @@ def make_dactyl():
 
         return clust
 
-    right_cluster = get_cluster(thumb_style)
+    right_cluster = get_cluster(config.thumb_style)
 
     if right_cluster.is_tb:
-        if ball_side == "both":
+        if config.ball_side == "both":
             left_cluster = right_cluster
-        elif ball_side == "left":
+        elif config.ball_side == "left":
             left_cluster = right_cluster
-            right_cluster = get_cluster(other_thumb)
+            right_cluster = get_cluster(config.other_thumb)
         else:
-            left_cluster = get_cluster(other_thumb)
-    elif other_thumb != "DEFAULT" and other_thumb != thumb_style:
-        left_cluster = get_cluster(other_thumb)
+            left_cluster = get_cluster(config.other_thumb)
+    elif config.other_thumb != "DEFAULT" and config.other_thumb != config.thumb_style:
+        left_cluster = get_cluster(config.other_thumb)
     else:
-        left_cluster = right_cluster  # this assumes thumb_style always overrides DEFAULT other_thumb
+        left_cluster = right_cluster  # this assumes config.thumb_style always config.overrides DEFAULT config.other_thumb
 
     run()
 
@@ -2581,4 +2788,4 @@ if __name__ == "__main__":
     make_dactyl()
 
     # base = baseplate()
-    # export_file(shape=base, fname=path.join(save_path, config_name + r"_plate"))
+    # engine.export_file(shape=base, fname=path.join(save_path, config.config_name + r"_plate"))

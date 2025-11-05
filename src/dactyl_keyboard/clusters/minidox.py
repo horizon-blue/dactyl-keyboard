@@ -36,78 +36,78 @@ class MinidoxCluster(DefaultCluster):
             globals()[item] = parent_locals[item]
 
     def thumborigin(self):
-        # debugprint('thumborigin()')
+        # self.engine.debugprint('thumborigin()')
         origin = super().thumborigin()
         origin[1] = origin[1] - .4 * (trackball_Usize - 1) * sa_length
         return origin
 
     def tl_place(self, shape):
-        shape = rotate(shape, [10, -23, 25])
-        shape = translate(shape, self.thumborigin())
-        shape = translate(shape, [-35, -16, -2])
+        shape = self.engine.rotate(shape, [10, -23, 25])
+        shape = self.engine.translate(shape, self.thumborigin())
+        shape = self.engine.translate(shape, [-35, -16, -2])
         return shape
 
     def tr_place(self, shape):
-        shape = rotate(shape, [14, -15, 10])
-        shape = translate(shape, self.thumborigin())
-        shape = translate(shape, [-15, -10, 5])
+        shape = self.engine.rotate(shape, [14, -15, 10])
+        shape = self.engine.translate(shape, self.thumborigin())
+        shape = self.engine.translate(shape, [-15, -10, 5])
         return shape
 
     def ml_place(self, shape):
-        shape = rotate(shape, [6, -34, 40])
-        shape = translate(shape, self.thumborigin())
-        shape = translate(shape, [-53, -26, -12])
+        shape = self.engine.rotate(shape, [6, -34, 40])
+        shape = self.engine.translate(shape, self.thumborigin())
+        shape = self.engine.translate(shape, [-53, -26, -12])
         return shape
 
     def mr_place(self, shape):
-        shape = rotate(shape, [10, -23, 25])
-        shape = translate(shape, self.thumborigin())
-        shape = translate(shape, [-23, -34, -6])
+        shape = self.engine.rotate(shape, [10, -23, 25])
+        shape = self.engine.translate(shape, self.thumborigin())
+        shape = self.engine.translate(shape, [-23, -34, -6])
         return shape
 
     def br_place(self, shape):
-        shape = rotate(shape, [6, -32, 35])
-        shape = translate(shape, self.thumborigin())
-        shape = translate(shape, [-51, -25, -11.5])
+        shape = self.engine.rotate(shape, [6, -32, 35])
+        shape = self.engine.translate(shape, self.thumborigin())
+        shape = self.engine.translate(shape, [-51, -25, -11.5])
         return shape
 
     def bl_place(self, shape):
-        shape = rotate(shape, [6, -32, 35])
-        shape = translate(shape, self.thumborigin())
-        shape = translate(shape, [-51, -25, -11.5])
+        shape = self.engine.rotate(shape, [6, -32, 35])
+        shape = self.engine.translate(shape, self.thumborigin())
+        shape = self.engine.translate(shape, [-51, -25, -11.5])
         return shape
 
     def fl_place(self, shape):
-        shape = rotate(shape, [0, -32, 40])
-        shape = translate(shape, self.thumborigin())
-        shape = translate(shape, [-25, -45, -15.5])
+        shape = self.engine.rotate(shape, [0, -32, 40])
+        shape = self.engine.translate(shape, self.thumborigin())
+        shape = self.engine.translate(shape, [-25, -45, -15.5])
         return shape
 
     def thumb_1x_layout(self, shape, cap=False):
-        debugprint('thumb_1x_layout()')
-        return union([
-            self.tr_place(rotate(shape, [0, 0, self.thumb_plate_tr_rotation])),
-            self.tl_place(rotate(shape, [0, 0, self.thumb_plate_tl_rotation])),
-            self.ml_place(rotate(shape, [0, 0, self.thumb_plate_ml_rotation])),
+        self.engine.debugprint('thumb_1x_layout()')
+        return self.engine.union([
+            self.tr_place(self.engine.rotate(shape, [0, 0, self.thumb_plate_tr_rotation])),
+            self.tl_place(self.engine.rotate(shape, [0, 0, self.thumb_plate_tl_rotation])),
+            self.ml_place(self.engine.rotate(shape, [0, 0, self.thumb_plate_ml_rotation])),
         ])
 
     def thumb_fx_layout(self, shape):
-        return union([
-            self.tr_place(rotate(shape, [0, 0, self.thumb_plate_tr_rotation])),
-            self.tl_place(rotate(shape, [0, 0, self.thumb_plate_tl_rotation])),
-            self.ml_place(rotate(shape, [0, 0, self.thumb_plate_ml_rotation])),
-            # self.fl_place(rotate(shape, [0, 0, self.thumb_plate_bl_rotation])),
+        return self.engine.union([
+            self.tr_place(self.engine.rotate(shape, [0, 0, self.thumb_plate_tr_rotation])),
+            self.tl_place(self.engine.rotate(shape, [0, 0, self.thumb_plate_tl_rotation])),
+            self.ml_place(self.engine.rotate(shape, [0, 0, self.thumb_plate_ml_rotation])),
+            # self.fl_place(self.engine.rotate(shape, [0, 0, self.thumb_plate_bl_rotation])),
         ])
 
     # def thumb_15x_layout(self, shape, cap=False, plate=True):
-    #     debugprint('thumb_15x_layout()')
+    #     self.engine.debugprint('thumb_15x_layout()')
     #     if plate:
-    #         return union([
-    #             self.bl_place(rotate(shape, [0, 0, self.thumb_plate_bl_rotation])),
-    #             self.ml_place(rotate(shape, [0, 0, self.thumb_plate_ml_rotation]))
+    #         return self.engine.union([
+    #             self.bl_place(self.engine.rotate(shape, [0, 0, self.thumb_plate_bl_rotation])),
+    #             self.ml_place(self.engine.rotate(shape, [0, 0, self.thumb_plate_ml_rotation]))
     #         ])
     #     else:
-    #         return union([
+    #         return self.engine.union([
     #             self.bl_place(shape),
     #             self.ml_place(shape)
     #         ])
@@ -118,33 +118,33 @@ class MinidoxCluster(DefaultCluster):
 
     def thumb(self, side="right"):
         print('thumb()')
-        shape = self.thumb_fx_layout(rotate(single_plate(side=side), [0.0, 0.0, -90]))
-        shape = union([shape, self.thumb_fx_layout(adjustable_plate(self.minidox_Usize))])
+        shape = self.thumb_fx_layout(self.engine.rotate(single_plate(side=side), [0.0, 0.0, -90]))
+        shape = self.engine.union([shape, self.thumb_fx_layout(adjustable_plate(self.minidox_Usize))])
 
         return shape
 
     def thumb_post_tr(self):
-        debugprint('thumb_post_tr()')
-        return translate(web_post(),
-                         [(mount_width / 2) - post_adj, ((mount_height/2) + adjustable_plate_size(self.minidox_Usize)) - post_adj, 0]
+        self.engine.debugprint('thumb_post_tr()')
+        return self.engine.translate(web_post(),
+                         [(self.global_config.mount_width / 2) - self.global_config.post_adj, ((self.global_config.mount_height/2) + adjustable_plate_size(self.minidox_Usize)) - self.global_config.post_adj, 0]
                          )
 
     def thumb_post_tl(self):
-        debugprint('thumb_post_tl()')
-        return translate(web_post(),
-                         [-(mount_width / 2) + post_adj, ((mount_height/2) + adjustable_plate_size(self.minidox_Usize)) - post_adj, 0]
+        self.engine.debugprint('thumb_post_tl()')
+        return self.engine.translate(web_post(),
+                         [-(self.global_config.mount_width / 2) + self.global_config.post_adj, ((self.global_config.mount_height/2) + adjustable_plate_size(self.minidox_Usize)) - self.global_config.post_adj, 0]
                          )
 
     def thumb_post_bl(self):
-        debugprint('thumb_post_bl()')
-        return translate(web_post(),
-                         [-(mount_width / 2) + post_adj, -((mount_height/2) + adjustable_plate_size(self.minidox_Usize)) + post_adj, 0]
+        self.engine.debugprint('thumb_post_bl()')
+        return self.engine.translate(web_post(),
+                         [-(self.global_config.mount_width / 2) + self.global_config.post_adj, -((self.global_config.mount_height/2) + adjustable_plate_size(self.minidox_Usize)) + self.global_config.post_adj, 0]
                          )
 
     def thumb_post_br(self):
-        debugprint('thumb_post_br()')
-        return translate(web_post(),
-                         [(mount_width / 2) - post_adj, -((mount_height/2) + adjustable_plate_size(self.minidox_Usize)) + post_adj, 0]
+        self.engine.debugprint('thumb_post_br()')
+        return self.engine.translate(web_post(),
+                         [(self.global_config.mount_width / 2) - self.global_config.post_adj, -((self.global_config.mount_height/2) + adjustable_plate_size(self.minidox_Usize)) + self.global_config.post_adj, 0]
                          )
 
     def thumb_connectors(self, side="right"):
@@ -153,7 +153,7 @@ class MinidoxCluster(DefaultCluster):
 
         # Top two
         hulls.append(
-            triangle_hulls(
+            self.engine.triangle_hulls(
                 [
                     self.tl_place(self.thumb_post_tr()),
                     self.tl_place(self.thumb_post_br()),
@@ -165,7 +165,7 @@ class MinidoxCluster(DefaultCluster):
 
         # bottom two on the right
         hulls.append(
-            triangle_hulls(
+            self.engine.triangle_hulls(
                 [
                     self.tl_place(self.thumb_post_tl()),
                     self.tl_place(self.thumb_post_bl()),
@@ -178,16 +178,16 @@ class MinidoxCluster(DefaultCluster):
 
         # top two to the main keyboard, starting on the left
         hulls.append(
-            triangle_hulls(
+            self.engine.triangle_hulls(
                 [
                     self.tl_place(self.thumb_post_tl()),
-                    key_place(web_post_bl(), 0, cornerrow),
+                    key_place(web_post_bl(), 0, self.global_config.cornerrow),
                     self.tl_place(self.thumb_post_tr()),
-                    key_place(web_post_br(), 0, cornerrow),
+                    key_place(web_post_br(), 0, self.global_config.cornerrow),
                     self.tr_place(self.thumb_post_tl()),
-                    key_place(web_post_bl(), 1, cornerrow),
+                    key_place(web_post_bl(), 1, self.global_config.cornerrow),
                     self.tr_place(self.thumb_post_tr()),
-                    key_place(web_post_br(), 1, cornerrow),
+                    key_place(web_post_br(), 1, self.global_config.cornerrow),
                     key_place(web_post_tl(), 2, lastrow),
                     key_place(web_post_bl(), 2, lastrow),
                     self.tr_place(self.thumb_post_tr()),
@@ -197,61 +197,61 @@ class MinidoxCluster(DefaultCluster):
                     key_place(web_post_bl(), 3, lastrow),
                     key_place(web_post_tr(), 2, lastrow),
                     key_place(web_post_tl(), 3, lastrow),
-                    key_place(web_post_bl(), 3, cornerrow),
+                    key_place(web_post_bl(), 3, self.global_config.cornerrow),
                     key_place(web_post_tr(), 3, lastrow),
-                    key_place(web_post_br(), 3, cornerrow),
+                    key_place(web_post_br(), 3, self.global_config.cornerrow),
                 ]
             )
         )
         hulls.append(
-            triangle_hulls(
+            self.engine.triangle_hulls(
                 [
                     key_place(web_post_tr(), 3, lastrow),
                     key_place(web_post_br(), 3, lastrow),
-                    key_place(web_post_bl(), 4, cornerrow),
+                    key_place(web_post_bl(), 4, self.global_config.cornerrow),
                 ]
             )
         )
 
         hulls.append(
-            triangle_hulls(
+            self.engine.triangle_hulls(
                 [
                     key_place(web_post_tr(), 3, lastrow),
-                    key_place(web_post_br(), 3, cornerrow),
-                    key_place(web_post_bl(), 4, cornerrow),
+                    key_place(web_post_br(), 3, self.global_config.cornerrow),
+                    key_place(web_post_bl(), 4, self.global_config.cornerrow),
                 ]
             )
         )
         hulls.append(
-            triangle_hulls(
+            self.engine.triangle_hulls(
                 [
-                    key_place(web_post_br(), 1, cornerrow),
+                    key_place(web_post_br(), 1, self.global_config.cornerrow),
                     key_place(web_post_tl(), 2, lastrow),
-                    key_place(web_post_bl(), 2, cornerrow),
+                    key_place(web_post_bl(), 2, self.global_config.cornerrow),
                     key_place(web_post_tr(), 2, lastrow),
-                    key_place(web_post_br(), 2, cornerrow),
-                    key_place(web_post_bl(), 3, cornerrow),
+                    key_place(web_post_br(), 2, self.global_config.cornerrow),
+                    key_place(web_post_bl(), 3, self.global_config.cornerrow),
                 ]
             )
         )
 
-        return union(hulls)
+        return self.engine.union(hulls)
 
     def walls(self, side="right"):
         print('thumb_walls()')
         # thumb, walls
-        shape = union([wall_brace(self.tr_place, 0, -1, self.thumb_post_br(), self.tr_place, 0, -1, self.thumb_post_bl())])
-        shape = union([shape, wall_brace(self.tr_place, 0, -1, self.thumb_post_bl(), self.tl_place, 0, -1, self.thumb_post_br())])
-        shape = union([shape, wall_brace(self.tl_place, 0, -1, self.thumb_post_br(), self.tl_place, 0, -1, self.thumb_post_bl())])
-        shape = union([shape, wall_brace(self.tl_place, 0, -1, self.thumb_post_bl(), self.ml_place, -1, -1, self.thumb_post_br())])
-        shape = union([shape, wall_brace(self.ml_place, -1, -1, self.thumb_post_br(), self.ml_place, 0, -1, self.thumb_post_bl())])
-        shape = union([shape, wall_brace(self.ml_place, 0, -1, self.thumb_post_bl(), self.ml_place, -1, 0, self.thumb_post_bl())])
+        shape = self.engine.union([wall_brace(self.tr_place, 0, -1, self.thumb_post_br(), self.tr_place, 0, -1, self.thumb_post_bl())])
+        shape = self.engine.union([shape, wall_brace(self.tr_place, 0, -1, self.thumb_post_bl(), self.tl_place, 0, -1, self.thumb_post_br())])
+        shape = self.engine.union([shape, wall_brace(self.tl_place, 0, -1, self.thumb_post_br(), self.tl_place, 0, -1, self.thumb_post_bl())])
+        shape = self.engine.union([shape, wall_brace(self.tl_place, 0, -1, self.thumb_post_bl(), self.ml_place, -1, -1, self.thumb_post_br())])
+        shape = self.engine.union([shape, wall_brace(self.ml_place, -1, -1, self.thumb_post_br(), self.ml_place, 0, -1, self.thumb_post_bl())])
+        shape = self.engine.union([shape, wall_brace(self.ml_place, 0, -1, self.thumb_post_bl(), self.ml_place, -1, 0, self.thumb_post_bl())])
         # thumb, corners
-        shape = union([shape, wall_brace(self.ml_place, -1, 0, self.thumb_post_bl(), self.ml_place, -1, 0, self.thumb_post_tl())])
-        shape = union([shape, wall_brace(self.ml_place, -1, 0, self.thumb_post_tl(), self.ml_place, 0, 1, self.thumb_post_tl())])
+        shape = self.engine.union([shape, wall_brace(self.ml_place, -1, 0, self.thumb_post_bl(), self.ml_place, -1, 0, self.thumb_post_tl())])
+        shape = self.engine.union([shape, wall_brace(self.ml_place, -1, 0, self.thumb_post_tl(), self.ml_place, 0, 1, self.thumb_post_tl())])
         # thumb, tweeners
-        shape = union([shape, wall_brace(self.ml_place, 0, 1, self.thumb_post_tr(), self.ml_place, 0, 1, self.thumb_post_tl())])
-        shape = union([shape, wall_brace(self.tr_place, 0, -1, self.thumb_post_br(), (lambda sh: key_place(sh, 3, lastrow)), 0, -1, web_post_bl())])
+        shape = self.engine.union([shape, wall_brace(self.ml_place, 0, 1, self.thumb_post_tr(), self.ml_place, 0, 1, self.thumb_post_tl())])
+        shape = self.engine.union([shape, wall_brace(self.tr_place, 0, -1, self.thumb_post_br(), (lambda sh: key_place(sh, 3, lastrow)), 0, -1, web_post_bl())])
 
         return shape
 
@@ -259,55 +259,55 @@ class MinidoxCluster(DefaultCluster):
         print('thumb_connection()')
         # clunky bit on the top left thumb connection  (normal connectors don't work well)
         # clunky bit on the top left thumb connection  (normal connectors don't work well)
-        shape = union([bottom_hull(
+        shape = self.engine.union([self.engine.bottom_hull(
             [
-                left_key_place(translate(web_post(), wall_locate2(-1, 0)), cornerrow, -1, low_corner=True, side=side),
-                left_key_place(translate(web_post(), wall_locate3(-1, 0)), cornerrow, -1, low_corner=True, side=side),
-                self.bl_place(translate(self.thumb_post_tr(), wall_locate2(-0.3, 1))),
-                self.bl_place(translate(self.thumb_post_tr(), wall_locate3(-0.3, 1))),
+                left_key_place(self.engine.translate(web_post(), wall_locate2(-1, 0)), self.global_config.cornerrow, -1, low_corner=True, side=side),
+                left_key_place(self.engine.translate(web_post(), wall_locate3(-1, 0)), self.global_config.cornerrow, -1, low_corner=True, side=side),
+                self.bl_place(self.engine.translate(self.thumb_post_tr(), wall_locate2(-0.3, 1))),
+                self.bl_place(self.engine.translate(self.thumb_post_tr(), wall_locate3(-0.3, 1))),
             ]
         )])
 
-        shape = union([shape,
-                       hull_from_shapes(
+        shape = self.engine.union([shape,
+                       self.engine.hull_from_shapes(
                            [
-                               left_key_place(translate(web_post(), wall_locate2(-1, 0)), cornerrow, -1, low_corner=True, side=side),
-                               left_key_place(translate(web_post(), wall_locate3(-1, 0)), cornerrow, -1, low_corner=True, side=side),
-                               self.ml_place(translate(self.thumb_post_tr(), wall_locate2(-0.3, 1))),
-                               self.ml_place(translate(self.thumb_post_tr(), wall_locate3(-0.3, 1))),
+                               left_key_place(self.engine.translate(web_post(), wall_locate2(-1, 0)), self.global_config.cornerrow, -1, low_corner=True, side=side),
+                               left_key_place(self.engine.translate(web_post(), wall_locate3(-1, 0)), self.global_config.cornerrow, -1, low_corner=True, side=side),
+                               self.ml_place(self.engine.translate(self.thumb_post_tr(), wall_locate2(-0.3, 1))),
+                               self.ml_place(self.engine.translate(self.thumb_post_tr(), wall_locate3(-0.3, 1))),
                                self.tl_place(self.thumb_post_tl()),
                            ]
                        )])
 
-        shape = union([shape,
-                       hull_from_shapes(
+        shape = self.engine.union([shape,
+                       self.engine.hull_from_shapes(
                            [
-                               left_key_place(web_post(), cornerrow, -1, low_corner=True, side=side),
-                               left_key_place(translate(web_post(), wall_locate1(-1, 0)), cornerrow, -1, low_corner=True, side=side),
-                               left_key_place(translate(web_post(), wall_locate2(-1, 0)), cornerrow, -1, low_corner=True, side=side),
-                               left_key_place(translate(web_post(), wall_locate3(-1, 0)), cornerrow, -1, low_corner=True, side=side),
+                               left_key_place(web_post(), self.global_config.cornerrow, -1, low_corner=True, side=side),
+                               left_key_place(self.engine.translate(web_post(), wall_locate1(-1, 0)), self.global_config.cornerrow, -1, low_corner=True, side=side),
+                               left_key_place(self.engine.translate(web_post(), wall_locate2(-1, 0)), self.global_config.cornerrow, -1, low_corner=True, side=side),
+                               left_key_place(self.engine.translate(web_post(), wall_locate3(-1, 0)), self.global_config.cornerrow, -1, low_corner=True, side=side),
                                self.tl_place(self.thumb_post_tl()),
                            ]
                        )])
 
-        shape = union([shape,
-                       hull_from_shapes(
+        shape = self.engine.union([shape,
+                       self.engine.hull_from_shapes(
                            [
-                               left_key_place(web_post(), cornerrow, -1, low_corner=True, side=side),
-                               left_key_place(translate(web_post(), wall_locate1(-1, 0)), cornerrow, -1, low_corner=True, side=side),
-                               key_place(web_post_bl(), 0, cornerrow),
-                               # key_place(translate(web_post_bl(), wall_locate1(-1, 0)), cornerrow, -1, low_corner=True),
+                               left_key_place(web_post(), self.global_config.cornerrow, -1, low_corner=True, side=side),
+                               left_key_place(self.engine.translate(web_post(), wall_locate1(-1, 0)), self.global_config.cornerrow, -1, low_corner=True, side=side),
+                               key_place(web_post_bl(), 0, self.global_config.cornerrow),
+                               # key_place(self.engine.translate(web_post_bl(), wall_locate1(-1, 0)), self.global_config.cornerrow, -1, low_corner=True),
                                self.tl_place(self.thumb_post_tl()),
                            ]
                        )])
 
-        shape = union([shape,
-                       hull_from_shapes(
+        shape = self.engine.union([shape,
+                       self.engine.hull_from_shapes(
                            [
                                self.ml_place(self.thumb_post_tr()),
-                               self.ml_place(translate(self.thumb_post_tr(), wall_locate1(0, 1))),
-                               self.ml_place(translate(self.thumb_post_tr(), wall_locate2(0, 1))),
-                               self.ml_place(translate(self.thumb_post_tr(), wall_locate3(0, 1))),
+                               self.ml_place(self.engine.translate(self.thumb_post_tr(), wall_locate1(0, 1))),
+                               self.ml_place(self.engine.translate(self.thumb_post_tr(), wall_locate2(0, 1))),
+                               self.ml_place(self.engine.translate(self.thumb_post_tr(), wall_locate3(0, 1))),
                                self.tl_place(self.thumb_post_tl()),
                            ]
                        )])
